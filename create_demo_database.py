@@ -12,14 +12,15 @@ from werkzeug.security import generate_password_hash
 
 DEMO_DB_PATH = os.path.join(os.path.dirname(__file__), 'database_demo.db')
 
-def build_demo_db():
-    if os.path.exists(DEMO_DB_PATH):
+def build_demo_db(db_path=None):
+    target_path = db_path or DEMO_DB_PATH
+    if os.path.exists(target_path):
         try:
-            os.remove(DEMO_DB_PATH)
+            os.remove(target_path)
         except Exception:
             pass
 
-    conn = sqlite3.connect(DEMO_DB_PATH)
+    conn = sqlite3.connect(target_path)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 

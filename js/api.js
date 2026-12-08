@@ -2,11 +2,33 @@
 const API_BASE = '/api';
 
 const Api = {
+    async parseResponse(res) {
+        const text = await res.text();
+        let data = null;
+        if (text) {
+            try {
+                data = JSON.parse(text);
+            } catch (_) {
+                data = null;
+            }
+        }
+        if (!res.ok) {
+            if (data && typeof data === 'object') {
+                throw data;
+            }
+            const snippet = (text || '').trim().slice(0, 120);
+            throw new Error(snippet ? `HTTP ${res.status}: ${snippet}` : `HTTP error! status: ${res.status}`);
+        }
+        if (data === null && text) {
+            throw new Error('Server returned an unexpected non-JSON response.');
+        }
+        return data;
+    },
+
     async get(endpoint) {
         try {
             const res = await fetch(`${API_BASE}${endpoint}`);
-            if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-            return await res.json();
+            return await this.parseResponse(res);
         } catch (e) {
             console.error('API GET Error:', e);
             throw e;
@@ -20,9 +42,7 @@ const Api = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
-            const json = await res.json();
-            if (!res.ok) throw json;
-            return json;
+            return await this.parseResponse(res);
         } catch (e) {
             console.error('API POST Error:', e);
             throw e;
@@ -36,9 +56,7 @@ const Api = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
-            const json = await res.json();
-            if (!res.ok) throw json;
-            return json;
+            return await this.parseResponse(res);
         } catch (e) {
             console.error('API PUT Error:', e);
             throw e;
@@ -50,9 +68,7 @@ const Api = {
             const res = await fetch(`${API_BASE}${endpoint}`, {
                 method: 'DELETE'
             });
-            const json = await res.json();
-            if (!res.ok) throw json;
-            return json;
+            return await this.parseResponse(res);
         } catch (e) {
             console.error('API DELETE Error:', e);
             throw e;
@@ -84,9 +100,7 @@ const Api = {
                 method: 'POST',
                 body: formData
             });
-            const json = await res.json();
-            if (!res.ok) throw json;
-            return json;
+            return await this.parseResponse(res);
         } catch (e) {
             console.error('API Upload Error:', e);
             throw e;

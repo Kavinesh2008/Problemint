@@ -13,17 +13,14 @@ def load_config():
 # Populated on first call so the service module stays import-safe.
 _valid_routes = None
 
+from database import get_db
+
 def _load_valid_routes():
     global _valid_routes
     if _valid_routes is not None:
         return _valid_routes
     try:
-        db_path = os.path.join(os.path.dirname(__file__), '..', 'database_demo.db')
-        if not os.path.exists(db_path):
-            db_path = os.path.join(os.path.dirname(__file__), '..', 'database.db')
-        import sqlite3
-        conn = sqlite3.connect(db_path)
-        conn.row_factory = sqlite3.Row
+        conn = get_db()
         c = conn.cursor()
         # Collect every department name that exists in the departments table
         c.execute("SELECT name FROM departments")
@@ -80,15 +77,9 @@ def routeComplaint(category):
             "pending":        False
         }
 
-    # Department exists but person doesn't → use the department's DB head
     if dept_ok and not person_ok:
         try:
-            db_path = os.path.join(os.path.dirname(__file__), '..', 'database_demo.db')
-            if not os.path.exists(db_path):
-                db_path = os.path.join(os.path.dirname(__file__), '..', 'database.db')
-            import sqlite3
-            conn = sqlite3.connect(db_path)
-            conn.row_factory = sqlite3.Row
+            conn = get_db()
             c = conn.cursor()
             c.execute("SELECT head_person FROM departments WHERE name = ?", (dept,))
             row = c.fetchone()

@@ -1,19 +1,90 @@
 import sqlite3
 import os
+import shutil
+import tempfile
+import threading
 
 # Central DEMO_MODE Configuration Switch:
 # Set DEMO_MODE = True for faculty demonstration with 12 connected records (database_demo.db)
 # Set DEMO_MODE = False for original full institutional dataset (database.db)
 DEMO_MODE = os.environ.get('DEMO_MODE', 'true').lower() in ('true', '1', 'yes')
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+IS_SERVERLESS = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
+
+_db_init_lock = threading.Lock()
+_db_initialized_path = None
+
+
+def _is_dir_writable(path):
+    return os.path.isdir(path) and os.access(path, os.W_OK)
+
+
+def get_source_db_path():
+    filename = 'database_demo.db' if DEMO_MODE else 'database.db'
+    return os.path.join(BASE_DIR, filename)
+
+
 def get_db_path():
-    if DEMO_MODE:
-        return os.path.join(os.path.dirname(__file__), 'database_demo.db')
-    return os.path.join(os.path.dirname(__file__), 'database.db')
+    custom_path = os.environ.get('PROBLEMINT_DB_PATH')
+    if custom_path:
+        return custom_path
+    filename = 'database_demo.db' if DEMO_MODE else 'database.db'
+    if IS_SERVERLESS or not _is_dir_writable(BASE_DIR):
+        return os.path.join(tempfile.gettempdir(), filename)
+    return os.path.join(BASE_DIR, filename)
+
 
 DB_PATH = get_db_path()
 
+
+def _ensure_db_ready():
+    global _db_initialized_path
+    db_path = get_db_path()
+    if _db_initialized_path == db_path and os.path.exists(db_path):
+        return
+
+    with _db_init_lock:
+        if _db_initialized_path == db_path and os.path.exists(db_path):
+            return
+
+        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        source_path = get_source_db_path()
+        if db_path != source_path and not os.path.exists(db_path):
+            if os.path.exists(source_path) and os.path.getsize(source_path) > 0:
+                shutil.copy2(source_path, db_path)
+
+        needs_seed = not os.path.exists(db_path) or os.path.getsize(db_path) == 0
+        if not needs_seed:
+            try:
+                check_conn = sqlite3.connect(db_path)
+                cur = check_conn.cursor()
+                cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
+                if not cur.fetchone():
+                    needs_seed = True
+                else:
+                    cur.execute("SELECT COUNT(*) FROM users")
+                    if cur.fetchone()[0] == 0:
+                        needs_seed = True
+                check_conn.close()
+            except Exception:
+                needs_seed = True
+
+        if needs_seed:
+            if DEMO_MODE:
+                from create_demo_database import build_demo_db
+                build_demo_db(db_path)
+            else:
+                init_db(db_path)
+                from init_db import seed_data
+                seed_data(db_path)
+
+        init_db(db_path)
+        _db_initialized_path = db_path
+
+
 def get_db():
+    _ensure_db_ready()
     conn = sqlite3.connect(get_db_path())
     conn.row_factory = sqlite3.Row
     return conn
@@ -30,8 +101,11 @@ def ensure_notification_reads(conn):
     )
     ''')
 
-def init_db():
-    conn = get_db()
+def init_db(db_path=None):
+    target_path = db_path or get_db_path()
+    os.makedirs(os.path.dirname(target_path), exist_ok=True)
+    conn = sqlite3.connect(target_path)
+    conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 
     cursor.execute('''

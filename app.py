@@ -2,12 +2,13 @@ import os
 import json
 import random
 import datetime
+import tempfile
 import uuid
 import mimetypes
 import urllib.request
 import urllib.parse
 from flask import Flask, jsonify, request, send_from_directory, session, redirect
-from database import get_db, init_db, ensure_notification_reads
+from database import get_db, init_db, ensure_notification_reads, IS_SERVERLESS
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from services.categorization import categorizeComplaint
@@ -17,10 +18,23 @@ from services.routing import routeComplaint
 from services.escalation import checkEscalation
 
 app = Flask(__name__, static_folder='.', static_url_path='')
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'smart_complaint_secret_key_antigravity')
+app.secret_key = (
+    os.environ.get('FLASK_SECRET_KEY')
+    or os.environ.get('SECRET_KEY')
+    or 'smart_complaint_secret_key_antigravity'
+)
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+if IS_SERVERLESS:
+    app.config['SESSION_COOKIE_SECURE'] = True
 
 # Upload & File Storage Configuration
-UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), 'uploads')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BUNDLED_UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+if IS_SERVERLESS or not (os.path.isdir(BASE_DIR) and os.access(BASE_DIR, os.W_OK)):
+    UPLOAD_FOLDER = os.path.join(tempfile.gettempdir(), 'problemint_uploads')
+else:
+    UPLOAD_FOLDER = BUNDLED_UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB max upload
@@ -766,7 +780,13 @@ def serve_upload(filename):
     if not can_view:
         return jsonify({'error': 'You are not authorized to view this evidence.'}), 403
 
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+    active_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    if os.path.exists(active_path):
+        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+    bundled_path = os.path.join(BUNDLED_UPLOAD_FOLDER, filename)
+    if os.path.exists(bundled_path):
+        return send_from_directory(BUNDLED_UPLOAD_FOLDER, filename)
+    return jsonify({'error': 'Evidence file not found'}), 404
 
 
 # --- SETTINGS & PREFERENCES PERSISTENCE ---

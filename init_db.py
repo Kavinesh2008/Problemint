@@ -7,8 +7,12 @@ from database import init_db, get_db
 
 DATASETS_DIR = os.path.join(os.path.dirname(__file__), 'Datasets')
 
-def seed_data():
-    conn = get_db()
+def seed_data(db_path=None):
+    if db_path:
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+    else:
+        conn = get_db()
     cursor = conn.cursor()
 
     # Drop existing tables
@@ -28,10 +32,15 @@ def seed_data():
     for table in tables:
         cursor.execute(f"DROP TABLE IF EXISTS {table}")
     conn.commit()
+    conn.close()
 
     # Initialize fresh schema
-    init_db()
-    conn = get_db()
+    init_db(db_path)
+    if db_path:
+        conn = sqlite3.connect(db_path)
+        conn.row_factory = sqlite3.Row
+    else:
+        conn = get_db()
     cursor = conn.cursor()
 
     # 1. Organization
