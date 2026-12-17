@@ -317,8 +317,33 @@ const app = {
         document.getElementById('pub-mobile-menu')?.classList.toggle('hidden');
     },
 
-    toggleSidebar() {
-        document.getElementById('app-sidebar')?.classList.toggle('open');
+    toggleSidebar(force) {
+        const sb = document.getElementById('app-sidebar');
+        const bd = document.getElementById('sidebar-backdrop');
+        if (!sb) return;
+        const shouldOpen = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+        sb.classList.toggle('open', shouldOpen);
+        if (bd) bd.classList.toggle('hidden', !shouldOpen);
+    },
+
+    renderErrorState(container, error, retryFn) {
+        if (!container) return;
+        const isNet = Boolean(error && error.isNetworkError);
+        const title = isNet ? 'Connection Issue' : 'Something Unexpected Happened';
+        const message = isNet
+            ? "We're having trouble connecting to the server. Please try again."
+            : 'Sorry for the inconvenience. Something unexpected happened. Please try again.';
+        container.innerHTML = `
+            <div class="state-card" role="alert">
+                <div style="font-size:36px;margin-bottom:10px;">${isNet ? '📡' : '⚠️'}</div>
+                <h2>${this.escapeHtml(title)}</h2>
+                <p>${this.escapeHtml(message)}</p>
+                <button type="button" class="btn-header-primary" id="state-retry-btn">Try Again</button>
+            </div>
+        `;
+        container.querySelector('#state-retry-btn')?.addEventListener('click', () => {
+            if (typeof retryFn === 'function') retryFn();
+        });
     },
 
     // ---- Login form ----
@@ -1471,8 +1496,8 @@ const app = {
                             responsive: true,
                             plugins: { legend: { display: false } },
                             scales: {
-                                x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } },
-                                y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { size: 11 }, color: '#64748b' }, min: 0 }
+                                x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#A8B7CF' } },
+                                y: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#A8B7CF' }, min: 0 }
                             }
                         }
                     });
@@ -1505,7 +1530,7 @@ const app = {
             }, 80);
 
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading home: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderUserHome(container));
         }
     },
 
@@ -1579,7 +1604,7 @@ const app = {
                 `}
             `;
         } catch (error) {
-            container.innerHTML = '<div class="card" style="padding:24px;color:#b91c1c;">Unable to load this staff dashboard.</div>';
+            this.renderErrorState(container, error, () => this.renderRoleDashboard(container));
         }
     },
 
@@ -1608,7 +1633,7 @@ const app = {
                     </article>`).join('')}</div>` : `<div class="card" style="padding:36px 24px;text-align:center;color:#64748b;"><h2 style="color:#1e293b;">${departmentAdmin ? 'No department complaints' : 'No assigned tasks'}</h2><p>${departmentAdmin ? 'New complaints for your department will appear here.' : 'Tasks routed to your account will appear here.'}</p></div>`}
             `;
         } catch (error) {
-            container.innerHTML = '<div class="card" style="padding:24px;color:#b91c1c;">Unable to load assigned tasks.</div>';
+            this.renderErrorState(container, error, () => this.renderAssignedTasks(container));
         }
     },
 
@@ -1842,7 +1867,7 @@ const app = {
 
             this.initDashboardCharts(stats);
         } catch (e) {
-            container.innerHTML = `<div style="color:#b91c1c; padding:20px;">Error rendering dashboard: ${this.escapeHtml(e.message)}</div>`;
+            this.renderErrorState(container, e, () => this.renderDashboard(container));
         }
     },
 
@@ -1861,23 +1886,23 @@ const app = {
                     datasets: [{
                         label: 'New Reports',
                         data: trendCreated,
-                        borderColor: '#2563eb',
+                        borderColor: '#3B82F6',
                         backgroundColor: (ctx) => {
                             const grad = ctx.chart.ctx.createLinearGradient(0,0,0,200);
-                            grad.addColorStop(0, 'rgba(37,99,235,0.22)');
-                            grad.addColorStop(1, 'rgba(37,99,235,0.0)');
+                            grad.addColorStop(0, 'rgba(59,130,246,0.28)');
+                            grad.addColorStop(1, 'rgba(59,130,246,0.0)');
                             return grad;
                         },
                         fill: true,
                         tension: 0.4,
                         borderWidth: 2.5,
-                        pointBackgroundColor: '#2563eb',
+                        pointBackgroundColor: '#60A5FA',
                         pointRadius: 4,
                         pointHoverRadius: 6
                     },{
                         label: 'Resolved',
                         data: trendResolved,
-                        borderColor: '#10b981',
+                        borderColor: '#10B981',
                         backgroundColor: 'transparent',
                         fill: false,
                         tension: 0.4,
@@ -1890,12 +1915,12 @@ const app = {
                     responsive: true,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 10, font: { size: 12 }, color: '#475569' } },
-                        tooltip: { backgroundColor: '#0f172a', titleColor: '#e2e8f0', bodyColor: '#cbd5e1', cornerRadius: 10 }
+                        legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 10, font: { size: 12 }, color: '#A8B7CF' } },
+                        tooltip: { backgroundColor: '#0D1830', titleColor: '#F8FAFC', bodyColor: '#A8B7CF', cornerRadius: 10 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } },
-                        y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { size: 11 }, color: '#64748b' }, beginAtZero: true }
+                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#A8B7CF' } },
+                        y: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#A8B7CF' }, beginAtZero: true }
                     }
                 }
             });
@@ -1914,7 +1939,7 @@ const app = {
                     datasets: [{
                         label: 'Complaints',
                         data: catValues,
-                        backgroundColor: ['#2563eb','#3b82f6','#60a5fa','#10b981','#f59e0b','#6366f1'],
+                        backgroundColor: ['#2563EB','#3B82F6','#60A5FA','#10B981','#F59E0B','#818CF8'],
                         borderRadius: 8,
                         borderSkipped: false
                     }]
@@ -1923,11 +1948,11 @@ const app = {
                     responsive: true,
                     plugins: {
                         legend: { display: false },
-                        tooltip: { backgroundColor: '#0f172a', titleColor: '#e2e8f0', bodyColor: '#cbd5e1', cornerRadius: 10 }
+                        tooltip: { backgroundColor: '#0D1830', titleColor: '#F8FAFC', bodyColor: '#A8B7CF', cornerRadius: 10 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } },
-                        y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { size: 11 }, color: '#64748b' }, beginAtZero: true }
+                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#A8B7CF' } },
+                        y: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#A8B7CF' }, beginAtZero: true }
                     }
                 }
             });
@@ -2628,7 +2653,7 @@ const app = {
     // ==========================================
     // 3. MY COMPLAINTS VIEW
     // ==========================================
-    async renderMyComplaints(container) {
+    async renderMyComplaints(container, page = 1) {
         try {
             let complaints = await Api.getComplaints();
             const role = this.currentUser?.role || 'User';
@@ -2640,9 +2665,27 @@ const app = {
             }
 
             if (!isAdmin) {
-                // ==========================================
-                // REGULAR USER VIEW: Clean, Friendly Complaint Cards
-                // ==========================================
+                this._allUserComplaints = complaints;
+                this._userComplaintsPage = page;
+                const catIcons = {
+                    'Internet/Wi-Fi': '📶', 'Water Supply': '💧', 'Electricity': '⚡',
+                    'Lift/Elevator': '🛗', 'Hostel Food/Mess': '🍲', 'Sanitization/Cleanliness': '🧹',
+                    'Restrooms': '🚻', 'Laboratory': '🔬', 'Classroom Facilities': '🏫', 'Security': '🛡️'
+                };
+                const pageSize = 10;
+                const searchVal = (this._userComplaintSearch || '').toLowerCase();
+                const statusFilter = this._userComplaintStatus || 'all';
+                const filtered = complaints.filter(c => {
+                    const hay = `${c.complaintId} ${c.complaintText} ${c.category} ${c.location} ${c.department}`.toLowerCase();
+                    const matchQ = !searchVal || hay.includes(searchVal);
+                    const matchS = statusFilter === 'all'
+                        || (statusFilter === 'Escalated' ? Boolean(c.escalated) : (c.status === statusFilter));
+                    return matchQ && matchS;
+                });
+                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                const safePage = Math.min(Math.max(1, page), totalPages);
+                const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
                 container.innerHTML = `
                     <div class="view-header">
                         <div>
@@ -2653,58 +2696,76 @@ const app = {
                     </div>
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:12px; flex-wrap:wrap;">
-                        <div style="font-size:14px; font-weight:700; color:#1e293b;">
-                            Showing ${complaints.length} problem(s)
+                        <div style="font-size:15px; font-weight:600; color:#A8B7CF;">
+                            Showing ${filtered.length} of ${complaints.length} problem(s)
                         </div>
-                        <input type="text" id="user-complaint-filter" placeholder="Search your problems..." style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; width:240px;" oninput="app.filterUserComplaintCards()">
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <select id="user-complaint-status-filter" style="padding:8px 12px; border-radius:10px; font-size:14px;" onchange="app._userComplaintStatus = this.value; app.renderMyComplaints(document.getElementById('view-container'), 1);">
+                                <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>All Statuses</option>
+                                <option value="Submitted" ${statusFilter === 'Submitted' ? 'selected' : ''}>Submitted</option>
+                                <option value="In Progress" ${statusFilter === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="Resolved" ${statusFilter === 'Resolved' ? 'selected' : ''}>Resolved</option>
+                                <option value="Closed" ${statusFilter === 'Closed' ? 'selected' : ''}>Closed</option>
+                                <option value="Escalated" ${statusFilter === 'Escalated' ? 'selected' : ''}>Escalated</option>
+                            </select>
+                            <input type="text" id="user-complaint-filter" value="${this.escapeHtml(this._userComplaintSearch || '')}" placeholder="Search your problems..." style="padding:8px 14px; border-radius:10px; font-size:14px; width:240px;" oninput="app._userComplaintSearch = this.value; app.renderMyComplaints(document.getElementById('view-container'), 1);">
+                        </div>
                     </div>
 
-                    ${complaints.length === 0 ? `
-                        <div class="card" style="text-align:center; padding:48px 24px; color:#64748b;">
+                    ${filtered.length === 0 ? `
+                        <div class="state-card">
                             <div style="font-size:40px; margin-bottom:12px;">📋</div>
-                            <div style="font-size:16px; font-weight:700; color:#1e293b;">No problems reported yet</div>
-                            <p style="font-size:13px; margin:8px auto 20px; max-width:400px;">When you submit an institutional problem, it will be organized here with real-time status and assignment updates.</p>
-                            <a href="#submit-problem" class="btn-header-primary">Report a Problem Now</a>
+                            <h2>No complaints found</h2>
+                            <p>No complaints found. Your reported issues will appear here.</p>
+                            <a href="#submit-problem" class="btn-header-primary" style="display:inline-flex;">Report a Problem Now</a>
                         </div>
                     ` : `
                         <div class="complaint-cards" id="user-complaint-cards-list">
-                            ${complaints.map(c => {
-                                const isResolved = c.status === 'Resolved';
-                                const isPendingVerify = isResolved && !c.verified;
+                            ${paged.map(c => {
+                                const isResolved = c.status === 'Resolved' || c.status === 'Closed';
+                                const isPendingVerify = c.status === 'Resolved' && !c.verified;
+                                const isUrgent = ['Critical', 'High'].includes(c.severity);
                                 const statusClass = isResolved ? 'status-resolved' : (c.escalated ? 'status-escalated' : (c.status === 'In Progress' ? 'status-in-progress' : 'status-submitted'));
-                                const statusLabel = isResolved ? 'Resolved' : (c.escalated ? 'Escalated' : (c.status === 'In Progress' ? 'In Progress' : 'Submitted'));
+                                const statusLabel = c.escalated && !isResolved ? 'Escalated' : (c.status || 'Submitted');
+                                const pct = c.status === 'Closed' ? 100 : (c.status === 'Resolved' ? 88 : (['In Progress', 'Action Started', 'Pending Parts'].includes(c.status) ? 62 : (c.seen ? 42 : 25)));
+                                const icon = catIcons[c.category] || '📌';
                                 const nextAction = isPendingVerify
-                                    ? '⚠️ Solution reported — Please verify if it works!'
-                                    : (isResolved ? '✅ Problem successfully resolved' : (c.seen ? 'Staff investigating on-site' : 'Pending initial staff review'));
+                                    ? 'Solution reported — please verify if it works'
+                                    : (isResolved ? 'Problem resolved' : (c.seen ? 'Staff investigating on-site' : 'Pending initial staff review'));
 
                                 return `
-                                    <div class="complaint-card" data-search="${(c.complaintId + ' ' + c.complaintText + ' ' + c.category + ' ' + c.location).toLowerCase()}">
+                                    <div class="complaint-card ${c.escalated ? 'is-escalated' : (isUrgent ? 'is-urgent' : '')}">
                                         <div class="complaint-card-header">
-                                            <div style="display:flex; align-items:center; gap:8px;">
-                                                <span class="complaint-card-id">#${c.complaintId}</span>
-                                                ${(c.hasEvidence || (c.attachments && c.attachments.length > 0)) ? `<span style="background:#eef2ff; color:#4338ca; font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;">📷 Photo Attached</span>` : ''}
-                                                ${c.escalated ? `<span style="background:#fee2e2; color:#991b1b; font-size:10px; font-weight:800; padding:2px 6px; border-radius:6px;">🔺 Escalated L${c.escalationLevel||1}</span>` : ''}
+                                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                                <span class="complaint-card-id">#${this.escapeHtml(c.complaintId)}</span>
+                                                <span style="font-size:15px;">${icon}</span>
+                                                ${isUrgent ? `<span class="tag tag-urgent">${this.escapeHtml(c.severity)}</span>` : ''}
+                                                ${(c.hasEvidence || (c.attachments && c.attachments.length > 0)) ? `<span style="background:rgba(59,130,246,0.16); color:#93C5FD; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">📷 Photo</span>` : ''}
+                                                ${c.escalated ? `<span style="background:rgba(248,113,113,0.18); color:#FCA5A5; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">Escalated L${c.escalationLevel||1}</span>` : ''}
                                             </div>
-                                            <span class="status-badge ${statusClass}">${statusLabel}</span>
+                                            <span class="status-badge ${statusClass}">${this.escapeHtml(statusLabel)}</span>
                                         </div>
-                                        <div class="complaint-card-title">${c.complaintText}</div>
+                                        <div class="complaint-card-title">${this.escapeHtml(c.complaintText)}</div>
+                                        <div class="mini-progress-track" aria-label="Progress ${pct}%">
+                                            <div class="mini-progress-fill ${isResolved ? 'is-resolved' : (c.escalated ? 'is-escalated' : '')}" style="width:${pct}%"></div>
+                                        </div>
                                         <div class="complaint-card-meta">
-                                            <span>📁 <strong>${c.category}</strong></span>
-                                            <span>📍 <strong>${c.location}</strong></span>
-                                            <span>🏛️ <strong>${c.department}</strong> (${c.assignedPerson})</span>
-                                            <span>👁️ ${c.seen ? `<span style="color:#059669; font-weight:600;">Viewed ${c.seenAt || ''}</span>` : '<span style="color:#d97706;">Pending Review</span>'}</span>
+                                            <span>📁 <strong>${this.escapeHtml(c.category)}</strong></span>
+                                            <span>📍 <strong>${this.escapeHtml(c.location)}</strong></span>
+                                            <span>🏛️ <strong>${this.escapeHtml(c.department)}</strong> (${this.escapeHtml(c.assignedPerson)})</span>
+                                            <span>📅 ${this.escapeHtml((c.createdAt || '').slice(0, 10) || 'Recent')}</span>
                                         </div>
                                         <div class="complaint-card-footer">
-                                            <div style="font-size:12px; color:#475569;">
-                                                <strong>Next Step:</strong> <span style="${isPendingVerify ? 'color:#2563eb; font-weight:700;' : ''}">${nextAction}</span>
+                                            <div style="font-size:14px; color:#A8B7CF;">
+                                                <strong>Status:</strong> <span style="${isPendingVerify ? 'color:#60A5FA; font-weight:700;' : ''}">${this.escapeHtml(nextAction)}</span>
                                             </div>
-                                            <div style="display:flex; gap:8px;">
+                                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                                 ${isPendingVerify ? `
-                                                    <button class="btn-header-primary" style="padding:6px 14px; font-size:12px; background:#059669;" onclick="app.showVerificationModal('${c.complaintId}')">
+                                                    <button class="btn-header-primary" style="padding:7px 14px; font-size:13.5px;" onclick="app.showVerificationModal('${this.escapeHtml(c.complaintId)}')">
                                                         Confirm Solution
                                                     </button>
                                                 ` : ''}
-                                                <button class="quick-action-btn" onclick="app.viewTicketTimelineModal('${c.complaintId}')">
+                                                <button class="quick-action-btn" onclick="app.viewTicketTimelineModal('${this.escapeHtml(c.complaintId)}')">
                                                     View Journey &rarr;
                                                 </button>
                                             </div>
@@ -2713,6 +2774,13 @@ const app = {
                                 `;
                             }).join('')}
                         </div>
+                        ${totalPages > 1 ? `
+                            <div style="display:flex; justify-content:center; align-items:center; gap:12px; margin-top:20px;">
+                                <button class="quick-action-btn" ${safePage <= 1 ? 'disabled' : ''} onclick="app.renderMyComplaints(document.getElementById('view-container'), ${safePage - 1})">&larr; Previous</button>
+                                <span style="font-size:14px; color:#A8B7CF;">Page ${safePage} of ${totalPages}</span>
+                                <button class="quick-action-btn" ${safePage >= totalPages ? 'disabled' : ''} onclick="app.renderMyComplaints(document.getElementById('view-container'), ${safePage + 1})">Next &rarr;</button>
+                            </div>
+                        ` : ''}
                     `}
                 `;
             } else {
@@ -2792,7 +2860,7 @@ const app = {
                 `;
             }
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading complaints: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderMyComplaints(container, page));
         }
     },
 
@@ -3434,7 +3502,7 @@ const app = {
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading incidents</div>`;
+            this.renderErrorState(container, e, () => this.renderIncidents(container));
         }
     },
 
@@ -3660,7 +3728,7 @@ const app = {
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading knowledge base: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderKnowledgeBase(container));
         }
     },
 
@@ -3738,7 +3806,7 @@ const app = {
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading prevention center</div>`;
+            this.renderErrorState(container, e, () => this.renderPreventionCenter(container));
         }
     },
 
@@ -3812,7 +3880,7 @@ const app = {
                 `}
             `;
         } catch (e) {
-            container.innerHTML = `<div class="card" style="padding:24px;color:#b91c1c;">Error loading analytics: ${e.message || e.error || 'Unknown error'}</div>`;
+            this.renderErrorState(container, e, () => this.renderAnalytics(container));
         }
     },
 
@@ -3954,7 +4022,7 @@ const app = {
                 </div>
             `;
         } catch(e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading settings: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderSettings(container));
         }
     },
 
@@ -4111,7 +4179,7 @@ const app = {
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading user accounts: ${e.message || e.error}</div>`;
+            this.renderErrorState(container, e, () => this.renderAdminUsers(container));
         }
     },
 

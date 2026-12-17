@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="api-base-url" content="">
     <title>PROBLEMINT — Every Problem Deserves a Solution</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -645,6 +646,7 @@
     <!-- APP LAYOUT — Shown only when authenticated                  -->
     <!-- ========================================================== -->
     <div class="app-container hidden" id="app-container">
+        <div id="sidebar-backdrop" class="sidebar-backdrop hidden" onclick="app.toggleSidebar(false)"></div>
 
         <!-- Sidebar Navigation -->
         <aside class="sidebar" id="app-sidebar">

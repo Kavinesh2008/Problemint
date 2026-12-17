@@ -85,8 +85,14 @@ def _ensure_db_ready():
 
 def get_db():
     _ensure_db_ready()
-    conn = sqlite3.connect(get_db_path())
+    conn = sqlite3.connect(get_db_path(), timeout=15.0)
     conn.row_factory = sqlite3.Row
+    try:
+        conn.execute('PRAGMA busy_timeout = 10000')
+        conn.execute('PRAGMA foreign_keys = ON')
+        conn.execute('PRAGMA journal_mode = WAL')
+    except Exception:
+        pass
     return conn
 
 def ensure_notification_reads(conn):

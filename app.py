@@ -18,11 +18,10 @@ from services.routing import routeComplaint
 from services.escalation import checkEscalation
 
 app = Flask(__name__, static_folder='.', static_url_path='')
-app.secret_key = (
-    os.environ.get('FLASK_SECRET_KEY')
-    or os.environ.get('SECRET_KEY')
-    or 'smart_complaint_secret_key_antigravity'
-)
+_configured_secret = os.environ.get('FLASK_SECRET_KEY') or os.environ.get('SECRET_KEY')
+if (os.environ.get('RENDER') or os.environ.get('PRODUCTION_STRICT') == '1') and not _configured_secret:
+    raise RuntimeError('Missing mandatory SECRET_KEY or FLASK_SECRET_KEY in production environment.')
+app.secret_key = _configured_secret or 'smart_complaint_secret_key_antigravity'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 if IS_SERVERLESS:
@@ -1561,16 +1560,18 @@ def api_analytics():
 @app.route('/api/complaints/analyze', methods=['POST'])
 def api_complaint_analyze():
     data = request.json or {}
-    text = data.get('text') or data.get('description', '')
+    text = (data.get('text') or data.get('description', '')).strip()
     if not text:
         return jsonify({'error': 'No text provided'}), 400
 
     analysis = analyzeMultiIssues(text)
     primary = analysis['issues'][0] if analysis['issues'] else {
         'category': 'General Maintenance',
-        'department': 'General Administration',
+        'department': 'Pending Assignment',
+        'assigned_person': 'Pending Assignment',
         'location': 'Main Academic Block',
-        'severity': 'Medium'
+        'severity': 'Medium',
+        'priority_reason': 'Default priority'
     }
 
     return jsonify({

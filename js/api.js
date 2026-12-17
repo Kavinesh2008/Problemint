@@ -1,8 +1,25 @@
 // API Client for PROBLEMINT Backend
-const API_BASE = (window.PROBLEMINT_API_BASE || '/api').replace(/\/$/, '');
+const _metaApiBase = (typeof document !== 'undefined')
+    ? document.querySelector('meta[name="api-base-url"]')?.getAttribute('content')?.trim()
+    : '';
+const API_BASE = (window.PROBLEMINT_API_BASE || _metaApiBase || '/api').replace(/\/$/, '');
 
 const Api = {
     getHealth() { return this.get('/health'); },
+
+    async request(url, options = {}) {
+        try {
+            const res = await fetch(url, { credentials: 'include', ...options });
+            return await this.parseResponse(res);
+        } catch (e) {
+            if (e && (e.name === 'TypeError' || /failed to fetch|networkerror/i.test(e.message || ''))) {
+                const netErr = new Error("We're having trouble connecting to the server. Please try again.");
+                netErr.isNetworkError = true;
+                throw netErr;
+            }
+            throw e;
+        }
+    },
     async parseResponse(res) {
         const text = await res.text();
         let data = null;
@@ -28,8 +45,7 @@ const Api = {
 
     async get(endpoint) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`);
-            return await this.parseResponse(res);
+            return await this.request(`${API_BASE}${endpoint}`);
         } catch (e) {
             console.error('API GET Error:', e);
             throw e;
@@ -38,12 +54,11 @@ const Api = {
 
     async post(endpoint, data) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`, {
+            return await this.request(`${API_BASE}${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API POST Error:', e);
             throw e;
@@ -52,12 +67,11 @@ const Api = {
 
     async put(endpoint, data) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`, {
+            return await this.request(`${API_BASE}${endpoint}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API PUT Error:', e);
             throw e;
@@ -66,10 +80,9 @@ const Api = {
 
     async delete(endpoint) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`, {
+            return await this.request(`${API_BASE}${endpoint}`, {
                 method: 'DELETE'
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API DELETE Error:', e);
             throw e;
@@ -97,11 +110,10 @@ const Api = {
     // Photo Upload & Attachments
     async uploadPhotos(formData) {
         try {
-            const res = await fetch(`${API_BASE}/upload`, {
+            return await this.request(`${API_BASE}/upload`, {
                 method: 'POST',
                 body: formData
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API Upload Error:', e);
             throw e;
