@@ -1,318 +1,193 @@
-# Complaint Intelligence System
-### Intelligent Campus Complaint Management, Tracking & Problem Prevention
+<div align="center">
 
-A smart campus complaint management platform that transforms everyday problem reports into structured, actionable and trackable complaints through automated analysis, intelligent categorisation, department routing and transparent resolution tracking.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,45:1D4ED8,100:6366F1&height=210&section=header&text=PROBLEMINT&fontSize=58&fontColor=FFFFFF&fontAlignY=38&desc=Campus%20Complaint%20Intelligence%20Platform&descAlignY=61&descSize=18" width="100%" alt="PROBLEMINT banner" />
+
+### Every Problem Deserves a Solution.
+
+An intelligent institutional platform to report campus problems, coordinate departments, track progress, and help prevent recurring issues.
+
+<img src="https://readme-typing-svg.herokuapp.com?font=Inter&weight=600&size=17&duration=2800&pause=900&color=2563EB&center=true&vCenter=true&width=720&lines=Report+problems+in+plain+language.;Track+complaints+from+submission+to+resolution.;Bring+campus+teams+together+around+solutions." alt="Animated project tagline" />
+
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://problemint.vercel.app/)
+[![Repository](https://img.shields.io/badge/GITHUB-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Kavinesh2008/Problemint)
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-222222?style=flat-square&logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=111111)
+![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)
+
+</div>
 
 ---
 
-## 1. About the Project
+## ✨ Overview
 
-Managing campus complaints can be challenging when problems are reported through different channels, assigned to the wrong departments or left without proper follow-up.
+Campus issues can be difficult to report, route to the right team, and follow through to completion. **PROBLEMINT** brings these activities into one complaint-management workflow.
 
-The **Complaint Intelligence System** provides a centralised platform where students and institutional staff can report problems, monitor progress and receive resolution updates.
+Users can describe an issue, provide its location and supporting photographs, and follow its progress. Staff can review reports, manage assigned work, and keep updates visible throughout the resolution process.
 
-The system analyses complaint descriptions, identifies individual issues, suggests relevant categories, detects priority and location, and routes complaints to the appropriate department.
+The platform is designed around four goals:
 
-Beyond handling individual complaints, the platform aims to help administrators identify recurring campus problems and improve institutional accountability.
+- **Accessible reporting** — describe a problem in natural language and attach photographic evidence.
+- **Structured handling** — organise reports by category, location, priority, and responsible team.
+- **Transparent tracking** — follow complaint status and view relevant updates.
+- **Institutional insight** — use operational information to understand recurring issues and improve follow-up.
 
-## 2. Key Features
+## 🖼️ Application Preview
 
-### 2.1 Intelligent Multi-Issue Detection
-A single complaint can contain multiple unrelated problems. The system analyses the submitted description and separates distinct issues into independently manageable sub-tickets.
+### 1. Public landing page
 
-**Example:**
+The landing page introduces the platform and explains its report-to-resolution workflow.
 
-A user reports:
+<p align="center">
+  <img src="docs/images/landing-page.webp" width="100%" alt="PROBLEMINT public landing page" />
+</p>
 
-"The hostel food quality is poor, the water cooler near Block B is not working, Wi-Fi is slow, the washroom is dirty and the lift is not working."
+### 2. Staff operations dashboard
 
-The system is designed to identify five separate issues rather than treating the entire description as one complaint.
+A staff workspace with report summaries, active work, assigned tasks, completed items, recent reports, and notifications.
 
-### 2.2 Automated Categorisation and Priority Detection
-- Maps complaints across 39 configured institutional categories.
-- Identifies the likely nature of the reported issue.
-- Detects location information from complaint descriptions.
-- Assigns a priority level: Low, Medium, High or Critical.
-- Uses rule-based intelligence to process complaint information.
+<p align="center">
+  <img src="docs/images/staff-dashboard.webp" width="100%" alt="PROBLEMINT staff operations dashboard" />
+</p>
 
-### 2.3 Department-Based Complaint Routing
-Complaints are routed using configurable category-to-department mappings.
+### 3. Report a problem
 
-Example routing:
+The reporting flow supports category selection, campus location details, photographic evidence, and a plain-language problem description.
 
-| Complaint | Responsible department |
+<p align="center">
+  <img src="docs/images/report-submission.webp" width="100%" alt="PROBLEMINT complaint submission form" />
+</p>
+
+### 4. My complaints
+
+Users can review submitted problems, see their current status, identify the assigned department, and open the complaint journey.
+
+<p align="center">
+  <img src="docs/images/my-complaints.webp" width="100%" alt="PROBLEMINT my complaints tracking page" />
+</p>
+
+---
+
+## 🚀 Key Capabilities
+
+| Capability | What it does |
 |---|---|
-| Hostel food quality | Mess / Food Administration |
-| Water supply | Water & Maintenance |
-| Internet connectivity | Network Administration |
-| Washroom cleanliness | Housekeeping |
-| Lift malfunction | Lift Maintenance |
+| Complaint reporting | Captures problem descriptions, categories, locations, and photo evidence. |
+| Complaint organisation | Structures reports for review and handling by the relevant teams. |
+| Department workflow | Supports staff-facing dashboards and assigned complaint tasks. |
+| Status tracking | Shows progress and updates for submitted complaints. |
+| Notifications | Surfaces recent complaint-related updates. |
+| Resolution verification | Allows users to review a reported solution and confirm whether it works. |
+| Analytics | Provides institutional views of complaint activity and trends. |
+| NEXUS AI interface | Provides an AI-assistant entry point within the application. |
 
-### 2.4 Transparent Complaint Journey
-Users can monitor the progress of their complaints through a lifecycle timeline.
+## 🔄 How It Works
 
-**Complaint lifecycle:**
+```mermaid
+flowchart TD
+    A[User reports a campus problem] --> B[Add category and location]
+    B --> C[Attach photo evidence if available]
+    C --> D[Submit complaint]
+    D --> E[Review and department assignment]
+    E --> F[Staff investigate and take action]
+    F --> G[Solution is reported]
+    G --> H[User verifies the outcome]
+    H --> I[Complaint is completed or followed up]
+```
 
-Submitted → AI Categorised → Forwarded → Seen → Accepted → Action Started → Resolved → Closed / Reopened
+## 🧱 Technology Stack
 
-The timeline records relevant activity, including timestamps and responsible users, where supported by the implementation.
-
-### 2.5 Department Acknowledgement Monitoring
-The system tracks whether the assigned department has viewed and acknowledged a complaint.
-
-It maintains:
-- Seen status.
-- Viewing timestamp.
-- Responsible department user.
-- Acknowledgement status.
-- Complaint activity history.
-
-### 2.6 SLA and Escalation Management
-Complaints can be monitored against configured response deadlines.
-
-When acknowledgement or action is delayed beyond the applicable SLA, the escalation mechanism can flag the complaint for further attention.
-
-### 2.7 NEXUS AI — Intelligent Assistant
-NEXUS AI is the platform's assistant interface.
-
-It is intended to help users understand complaint workflows and support authorised users in accessing relevant complaint intelligence and analytics.
-
-Its available capabilities depend on the configured backend integration.
-
-### 2.8 Institutional Analytics and Problem Prevention
-The platform includes administrative intelligence modules intended to support:
-- Complaint analytics.
-- Category distribution.
-- Incident monitoring.
-- Resolution history.
-- Recurring-problem identification.
-- Prevention recommendations.
-- Department-level monitoring.
-
----
-
-## 3. User Roles and Access Management
-
-The application supports nine institutional roles with role-based access.
-
-| Role | Primary responsibility |
+| Layer | Technology |
 |---|---|
-| Student | Submit and track personal complaints |
-| Teaching Staff | Report campus issues and access permitted staff features |
-| Non-Teaching Staff | Report and manage authorised operational issues |
-| Research Staff | Report research-related and campus issues |
-| Lab Technician | Handle authorised laboratory-related issues |
-| Maintenance Worker | Manage assigned maintenance tasks |
-| Housekeeping Staff | Manage assigned housekeeping tasks |
-| Department Admin | Manage department complaints, assignments and analytics |
-| Institutional Admin | Oversee institution-wide operations and user management |
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Python, Flask |
+| Database | SQLite |
+| Charts and visualisation | Chart.js |
+| Authentication utilities | Flask sessions, Werkzeug |
+| API communication | REST endpoints, Fetch API |
+| Deployment | Vercel (frontend), Render (backend) |
 
-Each role receives access according to its authorised responsibilities and data permissions.
+## 🏛️ System Architecture
 
----
+```mermaid
+flowchart LR
+    U[Students and Staff] --> FE[Web Interface<br/>HTML · CSS · JavaScript]
+    FE --> API[Flask Application<br/>REST API]
+    API --> AUTH[Authentication<br/>and Access Control]
+    API --> LOGIC[Complaint Workflow<br/>and Application Services]
+    LOGIC --> DB[(SQLite Database)]
+    API --> DASH[Dashboards<br/>and Analytics]
+```
 
-## 4. How the System Works
-
-The complaint-processing workflow follows these stages:
-
-1. **Problem Reporting:** A user submits a complaint through the campus portal.
-2. **Input Analysis:** The system processes the complaint description.
-3. **Issue Separation:** Multiple independent problems are separated into individual tickets when detected.
-4. **Categorisation:** Each issue is mapped to a configured category.
-5. **Priority Detection:** The system determines an appropriate priority level.
-6. **Location Identification:** Relevant campus location information is extracted.
-7. **Department Routing:** The issue is assigned to the responsible department or officer.
-8. **Acknowledgement:** The assigned department views and acknowledges the complaint.
-9. **Resolution:** The responsible team updates the complaint status.
-10. **User Verification:** The reporting user can verify the resolution.
-11. **Problem Insights:** Administrators can examine complaint trends and recurring issues.
-
----
-
-## 5. System Architecture
-
-The application follows a modular Flask-based architecture.
-
-### Presentation Layer
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Chart.js
-- Fetch API
-
-### Application Layer
-- Flask application and REST API endpoints.
-- Authentication and session management.
-- Role-based access control.
-- Complaint lifecycle management.
-- AI-assisted analysis services.
-- Department routing.
-- Escalation management.
-- Analytics and NEXUS AI integration.
-
-### Intelligence Services
-- `categorization.py`
-- `complaint_splitter.py`
-- `priority.py`
-- `routing.py`
-- `escalation.py`
-
-### Data Layer
-- SQLite database.
-- User and role information.
-- Complaint records.
-- Department assignments.
-- Status history and notifications.
-
-### Architecture Flow
-
-User Interface
-↓
-Flask API and Authentication
-↓
-Complaint Processing Services
-↓
-Categorisation, Splitting, Priority and Routing
-↓
-SQLite Database
-↓
-Department Workspace and Administrative Analytics
-
----
-
-## 6. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Backend programming |
-| Flask | Web application and API framework |
-| SQLite 3 | Database |
-| HTML5 | Frontend structure |
-| CSS3 | Styling and responsive layouts |
-| JavaScript | Frontend interactions and API communication |
-| Chart.js | Analytics visualisations |
-| Werkzeug | Password hashing utilities |
-| GitHub | Version control |
-
----
-
-## 7. Installation and Setup
+## 🧑‍💻 Getting Started
 
 ### Prerequisites
 
-- Python 3.x
+- Python 3.10 or later recommended
 - pip
 - Git
-- A modern web browser
 
-### Step 1: Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Kavinesh2008/Problemint.git
-```
-
-### Step 2: Navigate to the project directory
-
-```bash
 cd Problemint
 ```
 
-### Step 3: Install dependencies
+### 2. Install dependencies
 
 ```bash
-pip install flask
+pip install -r requirements.txt
 ```
 
-Install any additional dependencies listed in the project's requirements file, if available.
+### 3. Configure environment variables
 
-### Step 4: Initialise the database
+Create a local `.env` file if the application uses environment-based configuration. Keep secret keys private and never commit `.env` to Git.
+
+### 4. Initialise the database
+
+Use the database initialisation command appropriate to your checkout and environment. For the standard development setup:
 
 ```bash
 python init_db.py
 ```
 
-This prepares the SQLite database and initial demonstration data.
-
-### Step 5: Start the application
+### 5. Run the application
 
 ```bash
 python app.py
 ```
 
-### Step 6: Open the application
+Open the local address printed by Flask (commonly `http://127.0.0.1:5000`).
 
-```text
-http://127.0.0.1:5000
-```
+> **Note:** Demo data, environment variables, and database initialisation may differ between local and deployed environments. Refer to the project configuration before running setup commands on an existing database.
 
----
+## 🗺️ Roadmap
 
-## 8. Demonstration Scenario
+Potential future improvements:
 
-### Multi-Issue Complaint Processing
+- [ ] More detailed complaint trend and department performance analytics
+- [ ] Expanded multilingual reporting support
+- [ ] Additional notification channels
+- [ ] Stronger long-term managed database and file-storage configuration
+- [ ] Enhanced recurring-issue and root-cause insights
 
-**Sample complaint:**
+## 👨‍💻 Author
 
-"The hostel food quality is poor, the water cooler near Block B is not working, Wi-Fi is slow, the washroom is dirty and the lift is not working."
-
-The system is designed to process the description into the following independent issues:
-
-| Issue | Category | Assigned department |
-|---|---|---|
-| Poor hostel food | Hostel Food | Mess / Food Administration |
-| Water cooler malfunction | Water Supply | Water & Maintenance |
-| Slow Wi-Fi | Internet / Wi-Fi | Network Administration |
-| Dirty washroom | Sanitization | Housekeeping |
-| Lift malfunction | Lift / Elevator | Lift Maintenance |
-
-Each resulting ticket can be tracked independently through its assigned department and complaint lifecycle.
-
-This demonstrates the project's central idea: **one complex report can become multiple actionable and independently trackable issues.**
-
----
-
-## 9. Project Novelty
-
-The project's main contribution is the integration of multiple complaint-intelligence capabilities into a single institutional workflow.
-
-**Key differentiators:**
-
-1. Multi-issue complaint separation instead of treating every submission as one issue.
-2. Automated categorisation and context-based priority detection.
-3. Location-aware department routing.
-4. Transparent complaint viewing and acknowledgement telemetry.
-5. SLA-based escalation monitoring.
-6. Recurring-problem analysis to support preventive institutional action.
-
-Rather than focusing only on complaint registration, the system aims to support the complete journey from reporting to resolution and institutional learning.
-
----
-
-## 10. Future Enhancements
-
-The following enhancements are proposed for future development:
-
-- **LLM Integration:** Use an external or locally hosted language model to improve understanding of ambiguous complaint descriptions.
-- **Advanced Complaint Intelligence:** Improve categorisation, issue separation and root-cause analysis using validated data.
-- **Interactive Campus Map:** Visualise complaint locations and recurring problem areas.
-- **Email and SMS Alerts:** Notify users and administrators about updates and SLA breaches.
-- **Persistent Cloud Database:** Migrate to managed PostgreSQL for reliable production persistence.
-- **Secure Cloud File Storage:** Store complaint photographs and evidence using persistent object storage.
-- **Institutional Multi-Tenancy:** Support multiple campuses with configurable departments and routing rules.
-- **Advanced Analytics:** Provide detailed institutional reports and department performance insights.
-- **Multilingual Support:** Introduce Tamil and other language options.
-
----
-
-## 11. Project Vision
-
-The vision of the Complaint Intelligence System is to make campus complaint management more transparent, organised and accountable.
-
-By combining structured complaint processing, automated analysis, department-level workflows and recurring-problem insights, the platform aims to help educational institutions move beyond simple complaint registration towards smarter campus problem management.
-
----
-
-**Developed as a Design Thinking & Innovation Project**
-
-Department of Computer Science and Engineering  
+**Kavinesh M**  
+Computer Science and Engineering  
 Sri Eshwar College of Engineering
+
+[GitHub: @Kavinesh2008](https://github.com/Kavinesh2008)
+
+---
+
+<div align="center">
+
+**PROBLEMINT — From reporting problems to coordinating solutions.**
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366F1,55:1D4ED8,100:0F172A&height=110&section=footer" width="100%" alt="Footer banner" />
+
+</div>
