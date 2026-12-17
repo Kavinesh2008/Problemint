@@ -7,8 +7,8 @@ import uuid
 import mimetypes
 import urllib.request
 import urllib.parse
-from flask import Flask, jsonify, request, send_from_directory, session, redirect
-from database import get_db, init_db, ensure_notification_reads, IS_SERVERLESS
+from flask import Flask, jsonify, request, send_from_directory, session, redirect, abort
+from database import get_db, init_db, ensure_notification_reads, IS_SERVERLESS, DEMO_MODE
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from services.categorization import categorizeComplaint
@@ -18,15 +18,19 @@ from services.routing import routeComplaint
 from services.escalation import checkEscalation
 
 app = Flask(__name__, static_folder='.', static_url_path='')
-app.secret_key = (
-    os.environ.get('FLASK_SECRET_KEY')
-    or os.environ.get('SECRET_KEY')
-    or 'smart_complaint_secret_key_antigravity'
-)
+_configured_secret = os.environ.get('FLASK_SECRET_KEY') or os.environ.get('SECRET_KEY')
+if (os.environ.get('RENDER') or os.environ.get('PRODUCTION_STRICT') == '1') and not _configured_secret:
+    raise RuntimeError('Missing mandatory SECRET_KEY or FLASK_SECRET_KEY in production environment.')
+app.secret_key = _configured_secret or 'smart_complaint_secret_key_antigravity'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-if IS_SERVERLESS:
+IS_RENDER = bool(os.environ.get('RENDER'))
+if IS_RENDER or os.environ.get('CROSS_ORIGIN_COOKIES') == '1':
+    app.config['SESSION_COOKIE_SAMESITE'] = 'None'
     app.config['SESSION_COOKIE_SECURE'] = True
+else:
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    if IS_SERVERLESS:
+        app.config['SESSION_COOKIE_SECURE'] = True
 
 # Upload & File Storage Configuration
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +53,41 @@ OPERATIONAL_STAFF_TYPES = {'lab technician', 'maintenance worker', 'housekeeping
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
 GOOGLE_REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI', '')
+_raw_cors = os.environ.get('CORS_ALLOWED_ORIGINS', 'https://problemint.vercel.app')
+CORS_ALLOWED_ORIGINS = [
+    o.strip().rstrip('/') for o in _raw_cors.split(',') if o.strip()
+]
+
+PROTECTED_STATIC_EXTENSIONS = {'.py', '.pyc', '.db', '.sqlite', '.json', '.md', '.sql', '.csv', '.env', '.xml'}
+PROTECTED_STATIC_PREFIXES = ('/.git', '/.vscode', '/services', '/Datasets', '/Database', '/src', '/target', '/__pycache__')
+
+
+@app.before_request
+def handle_cors_preflight_and_static_guard():
+    if request.method == 'OPTIONS' and request.path.startswith('/api/'):
+        return ('', 204)
+    path = request.path or '/'
+    if path.startswith('/api/') or path.startswith('/uploads/') or path == '/':
+        return None
+    lower_path = path.lower()
+    if any(lower_path.startswith(prefix.lower()) for prefix in PROTECTED_STATIC_PREFIXES):
+        abort(404)
+    _, ext = os.path.splitext(lower_path)
+    if ext in PROTECTED_STATIC_EXTENSIONS or os.path.basename(lower_path).startswith('.env'):
+        abort(404)
+    return None
+
+
+@app.after_request
+def apply_cors_headers(response):
+    origin = (request.headers.get('Origin') or '').rstrip('/')
+    if origin and origin in CORS_ALLOWED_ORIGINS:
+        response.headers['Access-Control-Allow-Origin'] = origin
+        response.headers['Access-Control-Allow-Credentials'] = 'true'
+        response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+        response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+        response.headers.add('Vary', 'Origin')
+    return response
 
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), 'config.json')
 
@@ -106,6 +145,25 @@ def allowed_file(filename):
 @app.route('/')
 def index():
     return send_from_directory('.', 'index.html')
+
+
+@app.route('/api/health', methods=['GET'])
+def api_health():
+    try:
+        conn = get_db()
+        conn.execute('SELECT 1')
+        conn.close()
+        return jsonify({
+            'status': 'ok',
+            'database': 'connected',
+            'demoMode': DEMO_MODE
+        }), 200
+    except Exception as exc:
+        return jsonify({
+            'status': 'error',
+            'database': 'disconnected',
+            'error': str(exc)
+        }), 503
 
 # --- AUTHENTICATION & USERS ---
 
@@ -1342,6 +1400,67 @@ def api_dashboard_stats():
             'acknowledged': bool(r['acknowledged_at'])
         })
 
+    scope_sql, scope_params = complaint_scope_for_user(session_user, alias='c')
+
+    cursor.execute(f"""
+        SELECT COUNT(*) AS total,
+               SUM(CASE WHEN c.department != 'Pending Assignment' THEN 1 ELSE 0 END) AS routed
+        FROM complaints c
+        WHERE {scope_sql}
+    """, scope_params)
+    routing_row = cursor.fetchone()
+    if routing_row and routing_row['total'] > 0:
+        ai_confidence = f"{round((routing_row['routed'] or 0) * 100 / routing_row['total'], 1)}%"
+    else:
+        ai_confidence = 'N/A'
+
+    cursor.execute(f"""
+        SELECT c.category, COUNT(*) AS cnt
+        FROM complaints c
+        WHERE {scope_sql}
+        GROUP BY c.category
+        ORDER BY cnt DESC, c.category ASC
+        LIMIT 6
+    """, scope_params)
+    category_distribution = [
+        {'category': row['category'], 'count': row['cnt']}
+        for row in cursor.fetchall()
+    ]
+
+    cursor.execute(f"""
+        SELECT c.location,
+               COUNT(*) AS total,
+               SUM(CASE WHEN c.status NOT IN ('Resolved', 'Closed') THEN 1 ELSE 0 END) AS active
+        FROM complaints c
+        WHERE {scope_sql}
+        GROUP BY c.location
+        ORDER BY active DESC, total DESC
+        LIMIT 3
+    """, scope_params)
+    hotspots = [
+        {'location': row['location'], 'total': row['total'], 'active': row['active'] or 0}
+        for row in cursor.fetchall()
+    ]
+
+    daily_trend = []
+    for offset in range(6, -1, -1):
+        day_dt = now_dt - datetime.timedelta(days=offset)
+        day_str = day_dt.strftime("%Y-%m-%d")
+        day_label = day_dt.strftime("%a")
+        cursor.execute(f"""
+            SELECT COUNT(*) AS created_cnt,
+                   SUM(CASE WHEN c.status IN ('Resolved', 'Closed') AND substr(c.updated_at, 1, 10) = ? THEN 1 ELSE 0 END) AS resolved_cnt
+            FROM complaints c
+            WHERE {scope_sql} AND substr(c.created_at, 1, 10) = ?
+        """, [day_str, *scope_params, day_str])
+        t_row = cursor.fetchone()
+        daily_trend.append({
+            'date': day_str,
+            'label': day_label,
+            'created': t_row['created_cnt'] or 0,
+            'resolved': t_row['resolved_cnt'] or 0
+        })
+
     conn.close()
 
     return jsonify({
@@ -1359,7 +1478,10 @@ def api_dashboard_stats():
         'verificationPending': verification_pending,
         'verificationPendingCount': len(verification_pending),
         'selfServiceCount': self_service_count,
-        'aiConfidence': '96.4%',
+        'aiConfidence': ai_confidence,
+        'categoryDistribution': category_distribution,
+        'hotspots': hotspots,
+        'dailyTrend': daily_trend,
         'needsAttention': needs_attention
     })
 
@@ -1446,20 +1568,22 @@ def api_analytics():
 @app.route('/api/complaints/analyze', methods=['POST'])
 def api_complaint_analyze():
     data = request.json or {}
-    text = data.get('text') or data.get('description', '')
+    text = (data.get('text') or data.get('description', '')).strip()
     if not text:
         return jsonify({'error': 'No text provided'}), 400
 
     analysis = analyzeMultiIssues(text)
     primary = analysis['issues'][0] if analysis['issues'] else {
         'category': 'General Maintenance',
-        'department': 'General Administration',
+        'department': 'Pending Assignment',
+        'assigned_person': 'Pending Assignment',
         'location': 'Main Academic Block',
-        'severity': 'Medium'
+        'severity': 'Medium',
+        'priority_reason': 'Default priority'
     }
 
     return jsonify({
-        'confidence': 0.95,
+        'confidence': primary.get('confidence', 0.94),
         'num_issues': analysis['num_issues'],
         'is_multi_issue': analysis['is_multi_issue'],
         'shared_location': analysis['shared_location'],
@@ -1468,6 +1592,7 @@ def api_complaint_analyze():
         'subcategory': 'Equipment Fault' if 'working' in text.lower() else 'Service Quality',
         'location': primary['location'],
         'severity': primary['severity'],
+        'priorityReason': primary.get('priority_reason', ''),
         'impact': 'Multiple Users / Campus Zone' if analysis['num_issues'] > 1 else 'Single User',
         'timePattern': 'Intermittent / Active',
         'department': primary['department'],

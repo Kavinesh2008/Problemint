@@ -7,6 +7,95 @@ const app = {
     selectedRole: null,
     _postLoginHash: null,
 
+    escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[char]));
+    },
+
+    showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `toast-item toast-item--${type}`;
+        const text = document.createElement('span');
+        text.textContent = message;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'toast-close';
+        closeBtn.setAttribute('aria-label', 'Dismiss notification');
+        closeBtn.textContent = '×';
+        closeBtn.addEventListener('click', () => toast.remove());
+        toast.append(text, closeBtn);
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4500);
+    },
+
+    showConfirmModal(title, message) {
+        return new Promise((resolve) => {
+            const modalId = 'ui-confirm-modal';
+            document.getElementById(modalId)?.remove();
+            const backdrop = document.createElement('div');
+            backdrop.id = modalId;
+            backdrop.className = 'ui-modal-backdrop';
+            backdrop.innerHTML = `
+                <div class="ui-modal-card" role="dialog" aria-modal="true">
+                    <h3 class="ui-modal-title">${this.escapeHtml(title)}</h3>
+                    <p class="ui-modal-desc">${this.escapeHtml(message)}</p>
+                    <div class="ui-modal-actions">
+                        <button type="button" class="quick-action-btn" id="ui-confirm-cancel">Cancel</button>
+                        <button type="button" class="btn-header-primary" id="ui-confirm-ok">Confirm</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(backdrop);
+            const cleanup = (val) => { backdrop.remove(); resolve(val); };
+            backdrop.querySelector('#ui-confirm-cancel')?.addEventListener('click', () => cleanup(false));
+            backdrop.querySelector('#ui-confirm-ok')?.addEventListener('click', () => cleanup(true));
+        });
+    },
+
+    showPromptModal(title, label, placeholder = '') {
+        return new Promise((resolve) => {
+            const modalId = 'ui-prompt-modal';
+            document.getElementById(modalId)?.remove();
+            const backdrop = document.createElement('div');
+            backdrop.id = modalId;
+            backdrop.className = 'ui-modal-backdrop';
+            backdrop.innerHTML = `
+                <div class="ui-modal-card" role="dialog" aria-modal="true">
+                    <h3 class="ui-modal-title">${this.escapeHtml(title)}</h3>
+                    <label style="display:block;font-size:14px;font-weight:600;color:#334155;margin-bottom:8px;">${this.escapeHtml(label)}</label>
+                    <textarea id="ui-prompt-input" rows="3" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;font-size:14px;font-family:inherit;" placeholder="${this.escapeHtml(placeholder)}"></textarea>
+                    <div class="ui-modal-actions">
+                        <button type="button" class="quick-action-btn" id="ui-prompt-cancel">Cancel</button>
+                        <button type="button" class="btn-header-primary" id="ui-prompt-ok">Save</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(backdrop);
+            const input = backdrop.querySelector('#ui-prompt-input');
+            setTimeout(() => input?.focus(), 40);
+            const cleanup = (val) => { backdrop.remove(); resolve(val); };
+            backdrop.querySelector('#ui-prompt-cancel')?.addEventListener('click', () => cleanup(null));
+            backdrop.querySelector('#ui-prompt-ok')?.addEventListener('click', () => cleanup(input ? input.value : ''));
+        });
+    },
+
+    renderLoadingSkeleton(container) {
+        if (!container) return;
+        container.innerHTML = `
+            <div class="skeleton-wrap" aria-busy="true" aria-label="Loading view">
+                <div class="skeleton-grid">
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line--sm"></div><div class="skeleton-line skeleton-line--lg"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line--sm"></div><div class="skeleton-line skeleton-line--lg"></div></div>
+                    <div class="skeleton-card"><div class="skeleton-line skeleton-line--sm"></div><div class="skeleton-line skeleton-line--lg"></div></div>
+                </div>
+                <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-line" style="margin-top:12px;width:85%;"></div><div class="skeleton-line" style="margin-top:12px;width:65%;"></div></div>
+            </div>
+        `;
+    },
+
     async init() {
         this.setupLoginFormListeners();
         window.addEventListener('hashchange', () => this.handleHashChange());
@@ -21,17 +110,14 @@ const app = {
         });
 
         try {
-            const res = await fetch('/api/check-auth');
-            if (res.ok) {
-                const data = await res.json();
-                if (data.authenticated && data.user) {
-                    this.isLoggedIn = true;
-                    this.currentUser = data.user;
-                    this.bindNavigation();
-                    this.bindCopilot();
-                    this.bindNotifications();
-                    this.updatePublicNavForAuth(data.user);
-                }
+            const data = await Api.checkAuth();
+            if (data && data.authenticated && data.user) {
+                this.isLoggedIn = true;
+                this.currentUser = data.user;
+                this.bindNavigation();
+                this.bindCopilot();
+                this.bindNotifications();
+                this.updatePublicNavForAuth(data.user);
             }
         } catch (e) { /* not authenticated */ }
 
@@ -168,7 +254,7 @@ const app = {
             }
         } catch(e) {
             console.error('Quick login error:', e);
-            alert('Quick sign in failed: ' + (e.error || e.message || 'Server error'));
+            this.showToast('Quick sign in failed: ' + (e.error || e.message || 'Server error'), 'error');
         }
     },
 
@@ -228,8 +314,33 @@ const app = {
         document.getElementById('pub-mobile-menu')?.classList.toggle('hidden');
     },
 
-    toggleSidebar() {
-        document.getElementById('app-sidebar')?.classList.toggle('open');
+    toggleSidebar(force) {
+        const sb = document.getElementById('app-sidebar');
+        const bd = document.getElementById('sidebar-backdrop');
+        if (!sb) return;
+        const shouldOpen = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+        sb.classList.toggle('open', shouldOpen);
+        if (bd) bd.classList.toggle('hidden', !shouldOpen);
+    },
+
+    renderErrorState(container, error, retryFn) {
+        if (!container) return;
+        const isNet = Boolean(error && error.isNetworkError);
+        const title = isNet ? 'Connection Issue' : 'Sorry for the inconvenience!';
+        const message = isNet
+            ? "We're having trouble connecting to the server. Please try again."
+            : 'Something unexpected happened while loading this section. Please try again.';
+        container.innerHTML = `
+            <div class="state-card" role="alert">
+                <div class="state-card-icon">${isNet ? '📡' : '⚠️'}</div>
+                <h2>${this.escapeHtml(title)}</h2>
+                <p>${this.escapeHtml(message)}</p>
+                <button type="button" class="btn-header-primary" id="state-retry-btn">Try Again</button>
+            </div>
+        `;
+        container.querySelector('#state-retry-btn')?.addEventListener('click', () => {
+            if (typeof retryFn === 'function') retryFn();
+        });
     },
 
     // ---- Login form ----
@@ -586,7 +697,7 @@ const app = {
             }
         } catch(err) {
             console.error('Demo account sign-in error:', err);
-            alert('Demo sign-in failed: ' + (err.error || err.message || 'Server error'));
+            this.showToast('Demo sign-in failed: ' + (err.error || err.message || 'Server error'), 'error');
         }
     },
 
@@ -1024,7 +1135,7 @@ const app = {
 
         // 4. Safely redirect removed Knowledge Base to home
         if (hash.split('/')[0] === 'assigned-tasks' && !this.isOperationalDashboardUser()) {
-            alert('Access Restricted: Assigned complaints are available to staff accounts only.');
+            this.showToast('Access Restricted: Assigned complaints are available to staff accounts only.', 'warning');
             window.location.hash = '#home';
             return;
         }
@@ -1043,14 +1154,14 @@ const app = {
         const isAdmin = this.currentUser?.role === 'Department Admin' || this.currentUser?.role === 'Organization Admin';
         const adminOnlyViews = ['dashboard', 'incidents', 'knowledge-base', 'prevention-center', 'analytics', 'admin-users'];
         if (!isAdmin && adminOnlyViews.includes(hash.split('/')[0])) {
-            alert('Access Restricted: This module is only accessible to authorized institutional and department administrators.');
+            this.showToast('Access Restricted: This module is only accessible to authorized institutional and department administrators.', 'warning');
             window.location.hash = '#home';
             return;
         }
 
         // Restrict non-org-admins from user account management and platform-wide analytics
         if (this.currentUser?.role !== 'Organization Admin' && (hash === 'admin-users' || hash === 'analytics' || hash === 'knowledge-base')) {
-            alert('Access Restricted: This executive module is only accessible to Platform Administrators.');
+            this.showToast('Access Restricted: This executive module is only accessible to Platform Administrators.', 'warning');
             window.location.hash = '#dashboard';
             return;
         }
@@ -1073,7 +1184,7 @@ const app = {
         if (window.Chart) {
             Object.values(Chart.instances || {}).forEach(chart => chart.destroy());
         }
-        container.innerHTML = `<div style="padding:40px; text-align:center; color:#6b7280;">Loading view...</div>`;
+        this.renderLoadingSkeleton(container);
 
         // Redirect admins from #home to their dashboard
         const isAdminUser = this.currentUser?.role === 'Department Admin' || this.currentUser?.role === 'Organization Admin';
@@ -1188,7 +1299,7 @@ const app = {
                                         <span style="display:inline-block; width:7px; height:7px; background:#93c5fd; border-radius:50%;"></span>
                                         Problemint Live Resolution Hub
                                     </div>
-                                    <h2 style="font-size:24px; font-weight:800; margin:0 0 6px; letter-spacing:-0.4px; color:#ffffff;">Welcome back, ${firstName}!</h2>
+                                    <h2 style="font-size:26px; font-weight:800; margin:0 0 6px; letter-spacing:-0.4px; color:#ffffff;">Welcome back, ${this.escapeHtml(firstName)}!</h2>
                                     <p style="font-size:14px; opacity:0.92; margin:0; line-height:1.45; color:#eff6ff;">Report disruptions across campus facilities in seconds. Track live progress, get automated updates, and verify solutions once resolved.</p>
                                 </div>
                                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -1249,11 +1360,11 @@ const app = {
                             <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:14px; padding:16px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                                 <div>
                                     <div style="display:flex; align-items:center; gap:8px;">
-                                        <span style="font-weight:800; font-size:12px; color:#2563eb; background:#dbeafe; padding:2px 8px; border-radius:6px;">#${firstActive.complaintId}</span>
-                                        <span style="font-size:14.5px; font-weight:800; color:#0f172a;">${firstActive.complaintText.slice(0, 75)}</span>
+                                        <span style="font-weight:800; font-size:12px; color:#2563eb; background:#dbeafe; padding:2px 8px; border-radius:6px;">#${this.escapeHtml(firstActive.complaintId)}</span>
+                                        <span style="font-size:14.5px; font-weight:800; color:#0f172a;">${this.escapeHtml(firstActive.complaintText.slice(0, 75))}</span>
                                     </div>
                                     <div style="font-size:12.5px; color:#64748b; margin-top:4px;">
-                                        📍 ${firstActive.location} &bull; 🏛️ ${firstActive.department} &bull; Status: <strong style="color:#2563eb;">${firstActive.status}</strong>
+                                        📍 ${this.escapeHtml(firstActive.location)} &bull; 🏛️ ${this.escapeHtml(firstActive.department)} &bull; Status: <strong style="color:#2563eb;">${this.escapeHtml(firstActive.status)}</strong>
                                     </div>
                                 </div>
                                 <button style="background:#2563eb; color:#ffffff; font-size:12.5px; font-weight:700; padding:8px 16px; border-radius:10px; border:none; cursor:pointer;" onclick="app.viewTicketTimelineModal('${firstActive.complaintId}')">Track Progress &rarr;</button>
@@ -1318,10 +1429,10 @@ const app = {
                                         </div>
                                         <div class="recent-notif-body">
                                             <div class="recent-notif-row">
-                                                <div class="recent-notif-heading" style="color:#0f172a; font-weight:700; font-size:13.5px;">${n.title}</div>
-                                                <div class="recent-notif-time" style="font-size:11px; color:#94a3b8;">${n.timestamp || 'Recent'}</div>
+                                                <div class="recent-notif-heading" style="color:#0f172a; font-weight:700; font-size:13.5px;">${this.escapeHtml(n.title)}</div>
+                                                <div class="recent-notif-time" style="font-size:11px; color:#94a3b8;">${this.escapeHtml(n.timestamp || 'Recent')}</div>
                                             </div>
-                                            <div class="recent-notif-desc" style="font-size:12.5px; color:#64748b; margin-top:2px; line-height:1.4;">${n.message}</div>
+                                            <div class="recent-notif-desc" style="font-size:12.5px; color:#64748b; margin-top:2px; line-height:1.4;">${this.escapeHtml(n.message)}</div>
                                         </div>
                                     </div>
                                 `).join('')}
@@ -1347,20 +1458,28 @@ const app = {
                 </div>
             `;
 
-            // Init Charts with pure Blue palette after DOM is ready
+            // Init Charts with real user complaint timestamps
             setTimeout(() => {
+                const dayBuckets = [];
+                const dayLabels = [];
+                const today = new Date();
+                for (let offset = 6; offset >= 0; offset--) {
+                    const d = new Date(today);
+                    d.setDate(today.getDate() - offset);
+                    const iso = d.toISOString().slice(0, 10);
+                    dayBuckets.push(complaints.filter(c => (c.createdAt || '').slice(0, 10) === iso).length);
+                    dayLabels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+                }
                 const actCtx = document.getElementById('userActivityChart');
                 if (actCtx && window.Chart) {
                     Chart.getChart(actCtx)?.destroy();
                     new Chart(actCtx, {
                         type: 'line',
                         data: {
-                            labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+                            labels: dayLabels,
                             datasets: [{
                                 label: 'Complaints',
-                                data: complaints.length > 0
-                                    ? [0, 0, 0, 0, complaints.length, 0, 0]
-                                    : [0, 1, 0, 0, 0, 0, 0],
+                                data: dayBuckets,
                                 fill: true,
                                 backgroundColor: 'rgba(37, 99, 235, 0.1)',
                                 borderColor: '#2563eb',
@@ -1374,8 +1493,8 @@ const app = {
                             responsive: true,
                             plugins: { legend: { display: false } },
                             scales: {
-                                x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
-                                y: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 1, font: { size: 11 }, color: '#94a3b8' }, min: 0 }
+                                x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#64748B' } },
+                                y: { grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#64748B' }, min: 0 }
                             }
                         }
                     });
@@ -1393,22 +1512,22 @@ const app = {
                                 data: total > 0
                                     ? [activeProblems.length, resolvedCount, pendingVerify.length]
                                     : [1, 0, 0],
-                                backgroundColor: ['#1e40af', '#2563eb', '#93c5fd'],
+                                backgroundColor: total > 0 ? ['#1e40af', '#2563eb', '#93c5fd'] : ['#e2e8f0', '#e2e8f0', '#e2e8f0'],
                                 borderWidth: 0,
                                 hoverOffset: 6
                             }]
                         },
                         options: {
                             cutout: '68%',
-                            plugins: { legend: { display: false }, tooltip: { enabled: true } },
-                            animation: { duration: 800 }
+                            plugins: { legend: { display: false }, tooltip: { enabled: total > 0 } },
+                            animation: { duration: 600 }
                         }
                     });
                 }
             }, 80);
 
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading home: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderUserHome(container));
         }
     },
 
@@ -1482,7 +1601,7 @@ const app = {
                 `}
             `;
         } catch (error) {
-            container.innerHTML = '<div class="card" style="padding:24px;color:#b91c1c;">Unable to load this staff dashboard.</div>';
+            this.renderErrorState(container, error, () => this.renderRoleDashboard(container));
         }
     },
 
@@ -1511,18 +1630,23 @@ const app = {
                     </article>`).join('')}</div>` : `<div class="card" style="padding:36px 24px;text-align:center;color:#64748b;"><h2 style="color:#1e293b;">${departmentAdmin ? 'No department complaints' : 'No assigned tasks'}</h2><p>${departmentAdmin ? 'New complaints for your department will appear here.' : 'Tasks routed to your account will appear here.'}</p></div>`}
             `;
         } catch (error) {
-            container.innerHTML = '<div class="card" style="padding:24px;color:#b91c1c;">Unable to load assigned tasks.</div>';
+            this.renderErrorState(container, error, () => this.renderAssignedTasks(container));
         }
     },
 
     async updateWorkerTask(complaintId, status) {
-        const note = window.prompt(status === 'Resolved' ? 'Briefly describe the work completed:' : 'Add a short progress note:');
+        const note = await this.showPromptModal(
+            status === 'Resolved' ? 'Mark Task Complete' : 'Add Progress Note',
+            status === 'Resolved' ? 'Briefly describe the work completed:' : 'Add a short progress note:',
+            'Enter a clear status update...'
+        );
         if (note === null || !note.trim()) return;
         try {
             await Api.updateComplaintStatus(complaintId, { status, note: note.trim() });
+            this.showToast('Task updated successfully.', 'success');
             await this.renderAssignedTasks(document.getElementById('view-container'));
         } catch (error) {
-            alert(error.error || error.message || 'Unable to update this task.');
+            this.showToast(error.error || error.message || 'Unable to update this task.', 'error');
         }
     },
 
@@ -1720,54 +1844,65 @@ const app = {
 
                         <div class="card">
                             <div class="card-title">Campus Telemetry Hotspots</div>
-                            <div style="background:#f8fafc; border-radius:8px; padding:20px; text-align:center;">
-                                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
-                                    <div onclick="window.location.hash='#my-complaints'" style="cursor:pointer; background:#fee2e2; border:1px solid #fca5a5; padding:16px; border-radius:8px; color:#991b1b; font-weight:700;">Block B<br><span style="font-size:11px; font-weight:500;">Water & Facilities</span></div>
-                                    <div onclick="window.location.hash='#my-complaints'" style="cursor:pointer; background:#fef3c7; border:1px solid #fde047; padding:16px; border-radius:8px; color:#92400e; font-weight:700;">Library<br><span style="font-size:11px; font-weight:500;">Wi-Fi & Books</span></div>
-                                    <div onclick="window.location.hash='#my-complaints'" style="cursor:pointer; background:#fef3c7; border:1px solid #fde047; padding:16px; border-radius:8px; color:#92400e; font-weight:700;">Block C<br><span style="font-size:11px; font-weight:500;">Network Switch</span></div>
-                                </div>
+                            <div style="background:#f8fafc; border-radius:8px; padding:16px;">
+                                ${stats.hotspots && stats.hotspots.length > 0 ? `
+                                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px;">
+                                        ${stats.hotspots.map(h => {
+                                            const isHigh = h.active >= 2;
+                                            return `<div onclick="window.location.hash='#my-complaints'" style="cursor:pointer; background:${isHigh ? '#fef2f2' : '#eff6ff'}; border:1px solid ${isHigh ? '#fca5a5' : '#bfdbfe'}; padding:14px; border-radius:10px; color:${isHigh ? '#991b1b' : '#1e3a8a'}; font-weight:700; text-align:center;">
+                                                ${this.escapeHtml(h.location)}<br>
+                                                <span style="font-size:12px; font-weight:500;">${h.active} active · ${h.total} total</span>
+                                            </div>`;
+                                        }).join('')}
+                                    </div>
+                                ` : '<div style="text-align:center; color:#64748b; font-size:14px; padding:12px;">No active location hotspots recorded.</div>'}
                             </div>
                         </div>
                     </div>
                 </div>
             `;
 
-            this.initDashboardCharts();
+            this.initDashboardCharts(stats);
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error rendering dashboard: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderDashboard(container));
         }
     },
 
-    initDashboardCharts() {
+    initDashboardCharts(stats = {}) {
+        const trend = Array.isArray(stats.dailyTrend) && stats.dailyTrend.length ? stats.dailyTrend : [];
+        const trendLabels = trend.length ? trend.map(d => d.label) : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const trendCreated = trend.length ? trend.map(d => d.created) : [0, 0, 0, 0, 0, 0, 0];
+        const trendResolved = trend.length ? trend.map(d => d.resolved) : [0, 0, 0, 0, 0, 0, 0];
+
         const ctx1 = document.getElementById('trendChart');
         if (ctx1 && window.Chart) {
             new Chart(ctx1, {
                 type: 'line',
                 data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    labels: trendLabels,
                     datasets: [{
                         label: 'New Reports',
-                        data: [18, 26, 22, 38, 52, 68, 59],
-                        borderColor: '#4f46e5',
+                        data: trendCreated,
+                        borderColor: '#3B82F6',
                         backgroundColor: (ctx) => {
                             const grad = ctx.chart.ctx.createLinearGradient(0,0,0,200);
-                            grad.addColorStop(0, 'rgba(79,70,229,0.25)');
-                            grad.addColorStop(1, 'rgba(79,70,229,0.0)');
+                            grad.addColorStop(0, 'rgba(59,130,246,0.28)');
+                            grad.addColorStop(1, 'rgba(59,130,246,0.0)');
                             return grad;
                         },
                         fill: true,
-                        tension: 0.45,
+                        tension: 0.4,
                         borderWidth: 2.5,
-                        pointBackgroundColor: '#4f46e5',
+                        pointBackgroundColor: '#60A5FA',
                         pointRadius: 4,
                         pointHoverRadius: 6
                     },{
                         label: 'Resolved',
-                        data: [14, 20, 19, 30, 45, 60, 52],
-                        borderColor: '#10b981',
+                        data: trendResolved,
+                        borderColor: '#10B981',
                         backgroundColor: 'transparent',
                         fill: false,
-                        tension: 0.45,
+                        tension: 0.4,
                         borderWidth: 2,
                         borderDash: [5,4],
                         pointRadius: 3
@@ -1777,27 +1912,31 @@ const app = {
                     responsive: true,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 10, font: { size: 11 }, color: '#64748b' } },
-                        tooltip: { backgroundColor: '#1e293b', titleColor: '#e2e8f0', bodyColor: '#94a3b8', cornerRadius: 10 }
+                        legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 10, font: { size: 12 }, color: '#64748B' } },
+                        tooltip: { backgroundColor: '#172554', titleColor: '#F8FAFC', bodyColor: '#CBD5E1', cornerRadius: 10 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
-                        y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 }, color: '#94a3b8' }, beginAtZero: true }
+                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#64748B' } },
+                        y: { grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#64748B' }, beginAtZero: true }
                     }
                 }
             });
         }
+
+        const catDist = Array.isArray(stats.categoryDistribution) && stats.categoryDistribution.length ? stats.categoryDistribution : [];
+        const catLabels = catDist.length ? catDist.map(c => c.category.split('/')[0]) : ['No Data'];
+        const catValues = catDist.length ? catDist.map(c => c.count) : [0];
 
         const ctx2 = document.getElementById('categoryChart');
         if (ctx2 && window.Chart) {
             new Chart(ctx2, {
                 type: 'bar',
                 data: {
-                    labels: ['Water', 'Wi-Fi', 'Electricity', 'Sanitation', 'Lift', 'Classroom'],
+                    labels: catLabels,
                     datasets: [{
                         label: 'Complaints',
-                        data: [35, 28, 20, 15, 12, 8],
-                        backgroundColor: ['#818cf8','#34d399','#fbbf24','#f87171','#a78bfa','#22d3ee'],
+                        data: catValues,
+                        backgroundColor: ['#2563EB','#3B82F6','#60A5FA','#10B981','#F59E0B','#818CF8'],
                         borderRadius: 8,
                         borderSkipped: false
                     }]
@@ -1806,11 +1945,11 @@ const app = {
                     responsive: true,
                     plugins: {
                         legend: { display: false },
-                        tooltip: { backgroundColor: '#1e293b', titleColor: '#e2e8f0', bodyColor: '#94a3b8', cornerRadius: 10 }
+                        tooltip: { backgroundColor: '#172554', titleColor: '#F8FAFC', bodyColor: '#CBD5E1', cornerRadius: 10 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#94a3b8' } },
-                        y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, color: '#94a3b8' }, beginAtZero: true }
+                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#64748B' } },
+                        y: { grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#64748B' }, beginAtZero: true }
                     }
                 }
             });
@@ -1976,11 +2115,11 @@ const app = {
             const file = fileList[i];
             const ext = file.name.split('.').pop().toLowerCase();
             if (!validExtensions.includes(ext)) {
-                alert(`File "${file.name}" is not a supported image format. Supported: PNG, JPG, WEBP, GIF, HEIC.`);
+                this.showToast(`File "${file.name}" is not a supported image format. Supported: PNG, JPG, WEBP, GIF, HEIC.`, 'warning');
                 continue;
             }
             if (file.size > 16 * 1024 * 1024) {
-                alert(`File "${file.name}" exceeds the 16MB file size limit.`);
+                this.showToast(`File "${file.name}" exceeds the 16MB file size limit.`, 'warning');
                 continue;
             }
             filesToUpload.push(file);
@@ -2021,7 +2160,7 @@ const app = {
             this.renderPhotoPreviews();
         } catch(err) {
             console.error('Photo upload error:', err);
-            alert('Could not upload photo: ' + (err.error || err.message || 'Network error'));
+            this.showToast('Could not upload photo: ' + (err.error || err.message || 'Network error'), 'error');
             this.pendingAttachments = this.pendingAttachments.filter(p => p.status === 'ready');
             this.renderPhotoPreviews();
         }
@@ -2048,7 +2187,7 @@ const app = {
         grid.classList.remove('hidden');
         grid.innerHTML = this.pendingAttachments.map((att, idx) => `
             <div class="photo-preview-item">
-                <img src="${att.dataUrl || att.url}" alt="${att.name || att.original_filename}" class="photo-preview-img">
+                <img src="${this.escapeHtml(att.dataUrl || Api.resolveMediaUrl(att.url))}" alt="${this.escapeHtml(att.name || att.original_filename)}" class="photo-preview-img">
                 <button type="button" class="photo-preview-delete" onclick="app.removePendingPhoto(${idx})" title="Remove photo">&times;</button>
                 <div class="photo-preview-badge">
                     ${att.status === 'uploading' ? '⏳ Uploading...' : '✓ ' + (att.size || 'Photo')}
@@ -2060,7 +2199,7 @@ const app = {
     async handleDirectSubmit() {
         const text = document.getElementById('user-problem-input')?.value?.trim();
         if (!text) {
-            alert('Please describe your problem before submitting.');
+            this.showToast('Please describe your problem before submitting.', 'warning');
             document.getElementById('user-problem-input')?.focus();
             return;
         }
@@ -2110,7 +2249,7 @@ const app = {
             this.showForwardedPopupModal(res);
         } catch(err) {
             console.error('Submit error:', err);
-            alert('Failed to submit complaint: ' + (err.error || err.message || 'Please check your connection'));
+            this.showToast('Failed to submit complaint: ' + (err.error || err.message || 'Please check your connection'), 'error');
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -2122,7 +2261,7 @@ const app = {
     async handlePreTroubleshoot() {
         const text = document.getElementById('user-problem-input')?.value?.trim();
         if (!text) {
-            alert('Please describe your problem first.');
+            this.showToast('Please describe your problem first.', 'warning');
             return;
         }
 
@@ -2230,14 +2369,14 @@ const app = {
             const input = document.getElementById('user-problem-input');
             if (input) input.value = '';
         } catch(e) {
-            alert('Self-service recorded: Thank you!');
+            this.showToast('Self-service recorded: Thank you!', 'success');
             window.location.hash = '#home';
         }
     },
     async handleAnalyzeAndReviewStage() {
         const text = document.getElementById('user-problem-input').value.trim();
         if (!text) {
-            alert('Please describe your problem before analyzing.');
+            this.showToast('Please describe your problem before analyzing.', 'warning');
             return;
         }
 
@@ -2420,7 +2559,7 @@ const app = {
 
     removeIssueCard(index) {
         if (this.currentDetectedIssues.length <= 1) {
-            alert('At least one issue description must be maintained.');
+            this.showToast('At least one issue description must be maintained.', 'warning');
             return;
         }
         this.currentDetectedIssues.splice(index, 1);
@@ -2444,7 +2583,7 @@ const app = {
     async submitConfirmedMultiIssues() {
         const issues = this.currentDetectedIssues;
         if (!issues || issues.length === 0) {
-            alert('No issues available to submit.');
+            this.showToast('No issues available to submit.', 'warning');
             return;
         }
 
@@ -2456,7 +2595,7 @@ const app = {
             this.pendingAttachments = [];
             this.showForwardedPopupModal(res);
         } catch (e) {
-            alert('Failed to submit tickets: ' + (e.error || e.message || 'Server error'));
+            this.showToast('Failed to submit tickets: ' + (e.error || e.message || 'Server error'), 'error');
         }
     },
 
@@ -2511,7 +2650,7 @@ const app = {
     // ==========================================
     // 3. MY COMPLAINTS VIEW
     // ==========================================
-    async renderMyComplaints(container) {
+    async renderMyComplaints(container, page = 1) {
         try {
             let complaints = await Api.getComplaints();
             const role = this.currentUser?.role || 'User';
@@ -2523,9 +2662,27 @@ const app = {
             }
 
             if (!isAdmin) {
-                // ==========================================
-                // REGULAR USER VIEW: Clean, Friendly Complaint Cards
-                // ==========================================
+                this._allUserComplaints = complaints;
+                this._userComplaintsPage = page;
+                const catIcons = {
+                    'Internet/Wi-Fi': '📶', 'Water Supply': '💧', 'Electricity': '⚡',
+                    'Lift/Elevator': '🛗', 'Hostel Food/Mess': '🍲', 'Sanitization/Cleanliness': '🧹',
+                    'Restrooms': '🚻', 'Laboratory': '🔬', 'Classroom Facilities': '🏫', 'Security': '🛡️'
+                };
+                const pageSize = 10;
+                const searchVal = (this._userComplaintSearch || '').toLowerCase();
+                const statusFilter = this._userComplaintStatus || 'all';
+                const filtered = complaints.filter(c => {
+                    const hay = `${c.complaintId} ${c.complaintText} ${c.category} ${c.location} ${c.department}`.toLowerCase();
+                    const matchQ = !searchVal || hay.includes(searchVal);
+                    const matchS = statusFilter === 'all'
+                        || (statusFilter === 'Escalated' ? Boolean(c.escalated) : (c.status === statusFilter));
+                    return matchQ && matchS;
+                });
+                const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                const safePage = Math.min(Math.max(1, page), totalPages);
+                const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
                 container.innerHTML = `
                     <div class="view-header">
                         <div>
@@ -2536,58 +2693,76 @@ const app = {
                     </div>
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:12px; flex-wrap:wrap;">
-                        <div style="font-size:14px; font-weight:700; color:#1e293b;">
-                            Showing ${complaints.length} problem(s)
+                        <div style="font-size:15px; font-weight:600; color:#172554;">
+                            Showing ${filtered.length} of ${complaints.length} problem(s)
                         </div>
-                        <input type="text" id="user-complaint-filter" placeholder="Search your problems..." style="padding:8px 14px; border-radius:8px; border:1px solid #cbd5e1; font-size:13px; width:240px;" oninput="app.filterUserComplaintCards()">
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <select id="user-complaint-status-filter" style="padding:8px 12px; border-radius:10px; font-size:14px;" onchange="app._userComplaintStatus = this.value; app.renderMyComplaints(document.getElementById('view-container'), 1);">
+                                <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>All Statuses</option>
+                                <option value="Submitted" ${statusFilter === 'Submitted' ? 'selected' : ''}>Submitted</option>
+                                <option value="In Progress" ${statusFilter === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="Resolved" ${statusFilter === 'Resolved' ? 'selected' : ''}>Resolved</option>
+                                <option value="Closed" ${statusFilter === 'Closed' ? 'selected' : ''}>Closed</option>
+                                <option value="Escalated" ${statusFilter === 'Escalated' ? 'selected' : ''}>Escalated</option>
+                            </select>
+                            <input type="text" id="user-complaint-filter" value="${this.escapeHtml(this._userComplaintSearch || '')}" placeholder="Search your problems..." style="padding:8px 14px; border-radius:10px; font-size:14px; width:240px;" oninput="app._userComplaintSearch = this.value; app.renderMyComplaints(document.getElementById('view-container'), 1);">
+                        </div>
                     </div>
 
-                    ${complaints.length === 0 ? `
-                        <div class="card" style="text-align:center; padding:48px 24px; color:#64748b;">
-                            <div style="font-size:40px; margin-bottom:12px;">📋</div>
-                            <div style="font-size:16px; font-weight:700; color:#1e293b;">No problems reported yet</div>
-                            <p style="font-size:13px; margin:8px auto 20px; max-width:400px;">When you submit an institutional problem, it will be organized here with real-time status and assignment updates.</p>
-                            <a href="#submit-problem" class="btn-header-primary">Report a Problem Now</a>
+                    ${filtered.length === 0 ? `
+                        <div class="state-card">
+                            <div class="state-card-icon">📋</div>
+                            <h2>No complaints found</h2>
+                            <p>No complaints found. Your reported issues will appear here.</p>
+                            <a href="#submit-problem" class="btn-header-primary" style="display:inline-flex;">Report a Problem Now</a>
                         </div>
                     ` : `
                         <div class="complaint-cards" id="user-complaint-cards-list">
-                            ${complaints.map(c => {
-                                const isResolved = c.status === 'Resolved';
-                                const isPendingVerify = isResolved && !c.verified;
+                            ${paged.map(c => {
+                                const isResolved = c.status === 'Resolved' || c.status === 'Closed';
+                                const isPendingVerify = c.status === 'Resolved' && !c.verified;
+                                const isUrgent = ['Critical', 'High'].includes(c.severity);
                                 const statusClass = isResolved ? 'status-resolved' : (c.escalated ? 'status-escalated' : (c.status === 'In Progress' ? 'status-in-progress' : 'status-submitted'));
-                                const statusLabel = isResolved ? 'Resolved' : (c.escalated ? 'Escalated' : (c.status === 'In Progress' ? 'In Progress' : 'Submitted'));
+                                const statusLabel = c.escalated && !isResolved ? 'Escalated' : (c.status || 'Submitted');
+                                const pct = c.status === 'Closed' ? 100 : (c.status === 'Resolved' ? 88 : (['In Progress', 'Action Started', 'Pending Parts'].includes(c.status) ? 62 : (c.seen ? 42 : 25)));
+                                const icon = catIcons[c.category] || '📌';
                                 const nextAction = isPendingVerify
-                                    ? '⚠️ Solution reported — Please verify if it works!'
-                                    : (isResolved ? '✅ Problem successfully resolved' : (c.seen ? 'Staff investigating on-site' : 'Pending initial staff review'));
+                                    ? 'Solution reported — please verify if it works'
+                                    : (isResolved ? 'Problem resolved' : (c.seen ? 'Staff investigating on-site' : 'Pending initial staff review'));
 
                                 return `
-                                    <div class="complaint-card" data-search="${(c.complaintId + ' ' + c.complaintText + ' ' + c.category + ' ' + c.location).toLowerCase()}">
+                                    <div class="complaint-card ${c.escalated ? 'is-escalated' : (isUrgent ? 'is-urgent' : '')}">
                                         <div class="complaint-card-header">
-                                            <div style="display:flex; align-items:center; gap:8px;">
-                                                <span class="complaint-card-id">#${c.complaintId}</span>
-                                                ${(c.hasEvidence || (c.attachments && c.attachments.length > 0)) ? `<span style="background:#eef2ff; color:#4338ca; font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;">📷 Photo Attached</span>` : ''}
-                                                ${c.escalated ? `<span style="background:#fee2e2; color:#991b1b; font-size:10px; font-weight:800; padding:2px 6px; border-radius:6px;">🔺 Escalated L${c.escalationLevel||1}</span>` : ''}
+                                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                                <span class="complaint-card-id">#${this.escapeHtml(c.complaintId)}</span>
+                                                <span style="font-size:15px;">${icon}</span>
+                                                ${isUrgent ? `<span class="tag tag-urgent">${this.escapeHtml(c.severity)}</span>` : ''}
+                                                ${(c.hasEvidence || (c.attachments && c.attachments.length > 0)) ? `<span style="background:#EFF6FF; color:#1D4ED8; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">📷 Photo</span>` : ''}
+                                                ${c.escalated ? `<span style="background:#FEF2F2; color:#991B1B; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">Escalated L${c.escalationLevel||1}</span>` : ''}
                                             </div>
-                                            <span class="status-badge ${statusClass}">${statusLabel}</span>
+                                            <span class="status-badge ${statusClass}">${this.escapeHtml(statusLabel)}</span>
                                         </div>
-                                        <div class="complaint-card-title">${c.complaintText}</div>
+                                        <div class="complaint-card-title">${this.escapeHtml(c.complaintText)}</div>
+                                        <div class="mini-progress-track" aria-label="Progress ${pct}%">
+                                            <div class="mini-progress-fill ${isResolved ? 'is-resolved' : (c.escalated ? 'is-escalated' : '')}" style="width:${pct}%"></div>
+                                        </div>
                                         <div class="complaint-card-meta">
-                                            <span>📁 <strong>${c.category}</strong></span>
-                                            <span>📍 <strong>${c.location}</strong></span>
-                                            <span>🏛️ <strong>${c.department}</strong> (${c.assignedPerson})</span>
-                                            <span>👁️ ${c.seen ? `<span style="color:#059669; font-weight:600;">Viewed ${c.seenAt || ''}</span>` : '<span style="color:#d97706;">Pending Review</span>'}</span>
+                                            <span>📁 <strong>${this.escapeHtml(c.category)}</strong></span>
+                                            <span>📍 <strong>${this.escapeHtml(c.location)}</strong></span>
+                                            <span>🏛️ <strong>${this.escapeHtml(c.department)}</strong> (${this.escapeHtml(c.assignedPerson)})</span>
+                                            <span>📅 ${this.escapeHtml((c.createdAt || '').slice(0, 10) || 'Recent')}</span>
                                         </div>
                                         <div class="complaint-card-footer">
-                                            <div style="font-size:12px; color:#475569;">
-                                                <strong>Next Step:</strong> <span style="${isPendingVerify ? 'color:#2563eb; font-weight:700;' : ''}">${nextAction}</span>
+                                            <div style="font-size:14px; color:#64748B;">
+                                                <strong>Status:</strong> <span style="${isPendingVerify ? 'color:#2563EB; font-weight:700;' : ''}">${this.escapeHtml(nextAction)}</span>
                                             </div>
-                                            <div style="display:flex; gap:8px;">
+                                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                                 ${isPendingVerify ? `
-                                                    <button class="btn-header-primary" style="padding:6px 14px; font-size:12px; background:#059669;" onclick="app.showVerificationModal('${c.complaintId}')">
+                                                    <button class="btn-header-primary" style="padding:7px 14px; font-size:13.5px;" onclick="app.showVerificationModal('${this.escapeHtml(c.complaintId)}')">
                                                         Confirm Solution
                                                     </button>
                                                 ` : ''}
-                                                <button class="quick-action-btn" onclick="app.viewTicketTimelineModal('${c.complaintId}')">
+                                                <button class="quick-action-btn" onclick="app.viewTicketTimelineModal('${this.escapeHtml(c.complaintId)}')">
                                                     View Journey &rarr;
                                                 </button>
                                             </div>
@@ -2596,6 +2771,13 @@ const app = {
                                 `;
                             }).join('')}
                         </div>
+                        ${totalPages > 1 ? `
+                            <div style="display:flex; justify-content:center; align-items:center; gap:12px; margin-top:20px;">
+                                <button class="quick-action-btn" ${safePage <= 1 ? 'disabled' : ''} onclick="app.renderMyComplaints(document.getElementById('view-container'), ${safePage - 1})">&larr; Previous</button>
+                                <span style="font-size:14px; color:#64748B;">Page ${safePage} of ${totalPages}</span>
+                                <button class="quick-action-btn" ${safePage >= totalPages ? 'disabled' : ''} onclick="app.renderMyComplaints(document.getElementById('view-container'), ${safePage + 1})">Next &rarr;</button>
+                            </div>
+                        ` : ''}
                     `}
                 `;
             } else {
@@ -2621,6 +2803,7 @@ const app = {
                             </div>
                         </div>
 
+                        <div class="table-responsive-wrap">
                         <table class="data-table" id="complaints-data-table">
                             <thead>
                                 <tr>
@@ -2669,11 +2852,12 @@ const app = {
                                 }).join('')}
                             </tbody>
                         </table>
+                        </div>
                     </div>
                 `;
             }
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading complaints: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderMyComplaints(container, page));
         }
     },
 
@@ -2912,12 +3096,15 @@ const app = {
                                     </div>
                                     <div style="font-size:12px; color:#64748b; margin-bottom:12px;">Photographs provided during issue submission to assist technicians. Click image to inspect.</div>
                                     <div class="journey-gallery-grid">
-                                        ${data.attachments.map(att => `
-                                            <a href="${att.url}" target="_blank" rel="noopener noreferrer" class="journey-gallery-item" title="Click to view full image">
-                                                <img src="${att.url}" alt="${att.originalFilename || 'Photo evidence'}" class="journey-gallery-img">
-                                                <div class="journey-gallery-name">${att.originalFilename || 'Photo evidence'}</div>
+                                        ${data.attachments.map(att => {
+                                            const mediaUrl = Api.resolveMediaUrl(att.url);
+                                            return `
+                                            <a href="${this.escapeHtml(mediaUrl)}" target="_blank" rel="noopener noreferrer" class="journey-gallery-item" title="Click to view full image">
+                                                <img src="${this.escapeHtml(mediaUrl)}" alt="${this.escapeHtml(att.originalFilename || 'Photo evidence')}" class="journey-gallery-img">
+                                                <div class="journey-gallery-name">${this.escapeHtml(att.originalFilename || 'Photo evidence')}</div>
                                             </a>
-                                        `).join('')}
+                                        `;
+                                        }).join('')}
                                     </div>
                                 </div>
                             ` : ''}
@@ -3006,7 +3193,7 @@ const app = {
             document.body.insertAdjacentHTML('beforeend', modalHtml);
         } catch(e) {
             console.error(e);
-            alert('Failed to load complaint progress journey: ' + (e.message || e));
+            this.showToast('Failed to load complaint progress journey: ' + (e.message || e), 'error');
         }
     },
 
@@ -3018,19 +3205,21 @@ const app = {
 
         try {
             const res = await Api.updateComplaintStatus(complaintId, { status, note });
-            alert(res.message || 'Complaint status updated successfully!');
+            this.showToast(res.message || 'Complaint status updated successfully!', 'success');
             // Re-render journey modal with fresh data
             this.viewTicketTimelineModal(complaintId);
             // Refresh list behind
             if (this.currentView === 'my-complaints') {
                 this.renderMyComplaints(document.getElementById('view-container'));
-            } else if (this.currentView === 'department-complaints') {
-                this.renderDepartmentComplaints(document.getElementById('view-container'));
+            } else if (this.currentView === 'assigned-tasks') {
+                this.renderAssignedTasks(document.getElementById('view-container'));
+            } else if (this.currentView === 'staff-dashboard') {
+                this.renderRoleDashboard(document.getElementById('view-container'));
             } else if (this.currentView === 'dashboard') {
                 this.renderDashboard(document.getElementById('view-container'));
             }
         } catch(e) {
-            alert('Failed to update status: ' + (e.error || e.message || 'Unauthorized'));
+            this.showToast('Failed to update status: ' + (e.error || e.message || 'Unauthorized'), 'error');
         }
     },
 
@@ -3049,14 +3238,14 @@ const app = {
                 feedbackText: note || `User confirmed status: ${status}`
             });
             document.getElementById('ticket-timeline-modal')?.remove();
-            alert(res.message || 'Thank you for verifying!');
+            this.showToast(res.message || 'Thank you for verifying!', 'success');
             if (this.currentView === 'my-complaints') {
                 this.renderMyComplaints(document.getElementById('view-container'));
             } else if (this.currentView === 'dashboard') {
                 this.renderDashboard(document.getElementById('view-container'));
             }
         } catch(e) {
-            alert('Failed to submit verification: ' + (e.error || e.message));
+            this.showToast('Failed to submit verification: ' + (e.error || e.message), 'error');
         }
     },
 
@@ -3280,6 +3469,7 @@ const app = {
                 </div>
 
                 <div class="card">
+                    <div class="table-responsive-wrap">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -3308,10 +3498,11 @@ const app = {
                             `).join('')}
                         </tbody>
                     </table>
+                    </div>
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading incidents</div>`;
+            this.renderErrorState(container, e, () => this.renderIncidents(container));
         }
     },
 
@@ -3470,7 +3661,7 @@ const app = {
         const success = successEl ? (successEl.value === '1') : true;
 
         if (!action) {
-            alert('Please describe the action taken.');
+            this.showToast('Please describe the action taken.', 'warning');
             return;
         }
 
@@ -3482,10 +3673,10 @@ const app = {
                 success: success
             });
             document.getElementById('resolution-record-modal')?.remove();
-            alert(res.message);
+            this.showToast(res.message || 'Resolution attempt recorded.', 'success');
             this.renderIncidentDetail(document.getElementById('view-container'), incidentId);
         } catch (e) {
-            alert('Failed to record resolution: ' + (e.error || e.message));
+            this.showToast('Failed to record resolution: ' + (e.error || e.message), 'error');
         }
     },
 
@@ -3533,10 +3724,11 @@ const app = {
                             `).join('')}
                         </tbody>
                     </table>
+                    </div>
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading knowledge base: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderKnowledgeBase(container));
         }
     },
 
@@ -3614,17 +3806,17 @@ const app = {
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading prevention center</div>`;
+            this.renderErrorState(container, e, () => this.renderPreventionCenter(container));
         }
     },
 
     async updatePreventionStatus(recId, status) {
         try {
             const res = await Api.updatePreventionAction(recId, { status: status, decisionNote: `Updated by ${this.currentUser ? this.currentUser.name : 'Admin'}` });
-            alert(res.message);
+            this.showToast(res.message || 'Recommendation status updated.', 'success');
             this.renderPreventionCenter(document.getElementById('view-container'));
         } catch(e) {
-            alert('Failed to update recommendation status: ' + (e.error || e.message));
+            this.showToast('Failed to update recommendation status: ' + (e.error || e.message), 'error');
         }
     },
 
@@ -3688,7 +3880,7 @@ const app = {
                 `}
             `;
         } catch (e) {
-            container.innerHTML = `<div class="card" style="padding:24px;color:#b91c1c;">Error loading analytics: ${e.message || e.error || 'Unknown error'}</div>`;
+            this.renderErrorState(container, e, () => this.renderAnalytics(container));
         }
     },
 
@@ -3830,7 +4022,7 @@ const app = {
                 </div>
             `;
         } catch(e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading settings: ${e.message}</div>`;
+            this.renderErrorState(container, e, () => this.renderSettings(container));
         }
     },
 
@@ -3931,6 +4123,7 @@ const app = {
                         </select>
                     </div>
 
+                    <div class="table-responsive-wrap">
                     <table class="data-table" id="admin-users-table">
                         <thead>
                             <tr>
@@ -3980,12 +4173,13 @@ const app = {
                             `).join('')}
                         </tbody>
                     </table>
+                    </div>
 
                     <div style="margin-top:14px; font-size:12px; color:#64748b;">${users.length} account(s) total</div>
                 </div>
             `;
         } catch (e) {
-            container.innerHTML = `<div style="color:red; padding:20px;">Error loading user accounts: ${e.message || e.error}</div>`;
+            this.renderErrorState(container, e, () => this.renderAdminUsers(container));
         }
     },
 
@@ -4106,7 +4300,7 @@ const app = {
         try {
             const data = await Api.getAdminUsers();
             const u = (data.users || []).find(x => x.id === userId);
-            if (!u) { alert('User not found.'); return; }
+            if (!u) { this.showToast('User not found.', 'error'); return; }
 
             const modalId = 'edit-user-modal';
             document.getElementById(modalId)?.remove();
@@ -4148,7 +4342,7 @@ const app = {
                 </div>
             `);
         } catch(e) {
-            alert('Failed to load user data: ' + (e.message || e.error));
+            this.showToast('Failed to load user data: ' + (e.message || e.error), 'error');
         }
     },
 
@@ -4169,22 +4363,25 @@ const app = {
     },
 
     async handleDeactivateUser(userId, userName) {
-        if (!confirm(`Deactivate account for ${userName}? They will be unable to log in.`)) return;
+        const confirmed = await this.showConfirmModal('Deactivate Account', `Deactivate account for ${userName}? They will be unable to log in.`);
+        if (!confirmed) return;
         try {
             await Api.deactivateAdminUser(userId);
+            this.showToast(`Account for ${userName} deactivated.`, 'success');
             this.renderAdminUsers(document.getElementById('view-container'));
         } catch(e) {
-            alert('Deactivation failed: ' + (e.error || e.message));
+            this.showToast('Deactivation failed: ' + (e.error || e.message), 'error');
         }
     },
 
     async handleResetUserPassword(userId, userName) {
-        if (!confirm(`Reset password for ${userName}? They will receive a temporary password.`)) return;
+        const confirmed = await this.showConfirmModal('Reset Password', `Reset password for ${userName}? They will receive a temporary password.`);
+        if (!confirmed) return;
         try {
             const res = await Api.resetAdminUserPassword(userId);
-            alert(`✅ Password reset for ${userName}.\nTemporary password: ${res.temporaryPassword || 'password123'}`);
+            this.showToast(`Password reset for ${userName}. Temporary password: ${res.temporaryPassword || 'password123'}`, 'success');
         } catch(e) {
-            alert('Password reset failed: ' + (e.error || e.message));
+            this.showToast('Password reset failed: ' + (e.error || e.message), 'error');
         }
     },
 
@@ -4194,33 +4391,31 @@ const app = {
     async handleAcknowledgeComplaint(complaintId) {
         try {
             const res = await Api.acknowledgeComplaint(complaintId);
-            alert(`✅ ${res.message || 'Complaint acknowledged successfully.'}`);
+            this.showToast(res.message || 'Complaint acknowledged successfully.', 'success');
             if (this.currentView === 'assigned-tasks') {
                 this.renderAssignedTasks(document.getElementById('view-container'));
+            } else if (this.currentView === 'staff-dashboard') {
+                this.renderRoleDashboard(document.getElementById('view-container'));
+            } else if (this.currentView === 'my-complaints') {
+                this.renderMyComplaints(document.getElementById('view-container'));
             } else {
                 this.renderDashboard(document.getElementById('view-container'));
             }
         } catch(e) {
-            alert('Failed to acknowledge: ' + (e.error || e.message || 'Server error'));
+            this.showToast('Failed to acknowledge: ' + (e.error || e.message || 'Server error'), 'error');
         }
     },
 
     async runEscalationCheck() {
         const btn = event?.target;
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Running...'; }
+        if (btn) { btn.disabled = true; btn.textContent = 'Running...'; }
         try {
             const res = await Api.checkEscalations();
-            const msg = `⚡ Escalation Audit Complete.\n` +
-                `✅ Newly Escalated: ${res.newlyEscalatedCount || 0}\n` +
-                `🔺 Total Active Escalations: ${res.totalActiveEscalations || 0}\n\n` +
-                (res.escalated && res.escalated.length > 0
-                    ? res.escalated.map(e => `• #${e.complaintId} — ${e.category} (${e.overdueBy || 'overdue'})`).join('\n')
-                    : 'No new escalations found.'
-                );
-            alert(msg);
+            const msg = `Escalation Audit Complete — Newly Escalated: ${res.newlyEscalatedCount || 0}, Active Escalations: ${res.totalActiveEscalations || 0}`;
+            this.showToast(msg, 'info');
             this.renderDashboard(document.getElementById('view-container'));
         } catch(e) {
-            alert('Escalation check failed: ' + (e.error || e.message || 'Server error'));
+            this.showToast('Escalation check failed: ' + (e.error || e.message || 'Server error'), 'error');
         } finally {
             if (btn) { btn.disabled = false; btn.textContent = '⚡ Run SLA Escalation Audit'; }
         }
@@ -4271,270 +4466,6 @@ const app = {
             if (document.getElementById('pwd-confirm')) document.getElementById('pwd-confirm').value = '';
         } catch (e) {
             showBanner('Error: ' + (e.error || e.message || 'Could not update password. Please check your current password.'), false);
-        }
-    },
-    filterAdminUsersTable() {
-        const q = (document.getElementById('admin-user-search')?.value || '').toLowerCase();
-        const role = document.getElementById('admin-user-role-filter')?.value || '';
-        const status = document.getElementById('admin-user-status-filter')?.value || '';
-        document.querySelectorAll('#admin-users-table tbody tr').forEach(row => {
-            const text = row.textContent.toLowerCase();
-            const rowRole = row.dataset.role || '';
-            const rowStatus = row.dataset.status || '';
-            const matchQ = !q || text.includes(q);
-            const matchRole = !role || rowRole === role;
-            const matchStatus = !status || rowStatus === status;
-            row.style.display = (matchQ && matchRole && matchStatus) ? '' : 'none';
-        });
-    },
-
-    showCreateUserModal() {
-        const modalId = 'create-user-modal';
-        document.getElementById(modalId)?.remove();
-        document.body.insertAdjacentHTML('beforeend', `
-            <div id="${modalId}" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;">
-                <div style="background:white; max-width:560px; width:100%; border-radius:18px; padding:28px; border:1px solid #e2e8f0; box-shadow:0 20px 40px -10px rgba(0,0,0,0.25); max-height:90vh; overflow-y:auto;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #f1f5f9; padding-bottom:14px;">
-                        <h2 style="font-size:18px; font-weight:800; color:#0f172a;">Create New Account</h2>
-                        <button onclick="document.getElementById('${modalId}').remove()" style="border:none; background:none; font-size:22px; cursor:pointer; color:#64748b;">&times;</button>
-                    </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; font-size:13px;">
-                        <div style="grid-column:1/-1;">
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Full Name *</label>
-                            <input type="text" id="cu-name" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;" placeholder="e.g., Priya Ramesh">
-                        </div>
-                        <div style="grid-column:1/-1;">
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Email *</label>
-                            <input type="email" id="cu-email" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;" placeholder="e.g., priya@college.edu">
-                        </div>
-                        <div style="grid-column:1/-1;">
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Password *</label>
-                            <input type="password" id="cu-password" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;" placeholder="Min 8 characters">
-                        </div>
-                        <div>
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Role *</label>
-                            <select id="cu-role" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px;">
-                                <option value="User">User</option>
-                                <option value="Department Admin">Department Admin</option>
-                                <option value="Organization Admin">Organization Admin</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">User Type</label>
-                            <select id="cu-user-type" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px;">
-                                <option value="Student">Student</option>
-                                <option value="Teaching Staff">Teaching Staff</option>
-                                <option value="Non-Teaching Staff">Non-Teaching Staff</option>
-                                <option value="Research Staff">Research Staff</option>
-                                <option value="Lab Technician">Lab Technician</option>
-                                <option value="Maintenance Worker">Maintenance Worker</option>
-                                <option value="Housekeeping Worker">Housekeeping Worker</option>
-                                <option value="Administrator">Administrator</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Roll / Employee ID</label>
-                            <input type="text" id="cu-id" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;" placeholder="e.g., 21CS001 or EMP204">
-                        </div>
-                        <div>
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Designation</label>
-                            <input type="text" id="cu-designation" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;" placeholder="e.g., Assistant Professor">
-                        </div>
-                        <div style="grid-column:1/-1;">
-                            <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Department</label>
-                            <input type="text" id="cu-dept" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;" placeholder="e.g., Computer Science">
-                        </div>
-                    </div>
-                    <div id="cu-error" style="margin-top:12px; font-size:12px; color:#dc2626; display:none;"></div>
-                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid #f1f5f9; padding-top:16px;">
-                        <button class="quick-action-btn" onclick="document.getElementById('${modalId}').remove()">Cancel</button>
-                        <button class="btn-header-primary" style="padding:10px 24px;" onclick="app.handleCreateUser()">Create Account</button>
-                    </div>
-                </div>
-            </div>
-        `);
-    },
-
-    async handleCreateUser() {
-        const name = document.getElementById('cu-name')?.value.trim();
-        const email = document.getElementById('cu-email')?.value.trim();
-        const password = document.getElementById('cu-password')?.value;
-        const role = document.getElementById('cu-role')?.value;
-        const userType = document.getElementById('cu-user-type')?.value;
-        const idVal = document.getElementById('cu-id')?.value.trim();
-        const designation = document.getElementById('cu-designation')?.value.trim();
-        const dept = document.getElementById('cu-dept')?.value.trim();
-        const errEl = document.getElementById('cu-error');
-
-        if (!name || !email || !password || !role) {
-            errEl.textContent = 'Name, email, password and role are required.';
-            errEl.style.display = 'block';
-            return;
-        }
-
-        try {
-            await Api.createAdminUser({
-                fullName: name, email, password, role,
-                userType, rollNumber: idVal, employeeId: idVal,
-                designation, department: dept
-            });
-            document.getElementById('create-user-modal')?.remove();
-            this.renderAdminUsers(document.getElementById('view-container'));
-        } catch(e) {
-            errEl.textContent = e.error || e.message || 'Failed to create user.';
-            errEl.style.display = 'block';
-        }
-    },
-
-    async showEditUserModal(userId) {
-        try {
-            const data = await Api.getAdminUsers();
-            const u = (data.users || []).find(x => x.id === userId);
-            if (!u) { alert('User not found.'); return; }
-
-            const modalId = 'edit-user-modal';
-            document.getElementById(modalId)?.remove();
-            document.body.insertAdjacentHTML('beforeend', `
-                <div id="${modalId}" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.6); backdrop-filter:blur(4px); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;">
-                    <div style="background:white; max-width:480px; width:100%; border-radius:18px; padding:28px; border:1px solid #e2e8f0; box-shadow:0 20px 40px -10px rgba(0,0,0,0.25);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #f1f5f9; padding-bottom:14px;">
-                            <h2 style="font-size:17px; font-weight:800; color:#0f172a;">Edit Account — ${u.fullName}</h2>
-                            <button onclick="document.getElementById('${modalId}').remove()" style="border:none; background:none; font-size:22px; cursor:pointer; color:#64748b;">&times;</button>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
-                            <div>
-                                <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Full Name</label>
-                                <input type="text" id="eu-name" value="${u.fullName}" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;">
-                            </div>
-                            <div>
-                                <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Department</label>
-                                <input type="text" id="eu-dept" value="${u.department || ''}" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;">
-                            </div>
-                            <div>
-                                <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Designation</label>
-                                <input type="text" id="eu-designation" value="${u.designation || ''}" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px; font-family:inherit;">
-                            </div>
-                            <div>
-                                <label style="font-weight:700; color:#475569; display:block; margin-bottom:4px;">Role</label>
-                                <select id="eu-role" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:13px;">
-                                    <option value="User" ${u.role === 'User' ? 'selected' : ''}>User</option>
-                                    <option value="Department Admin" ${u.role === 'Department Admin' ? 'selected' : ''}>Department Admin</option>
-                                    <option value="Organization Admin" ${u.role === 'Organization Admin' ? 'selected' : ''}>Organization Admin</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div id="eu-error" style="margin-top:10px; font-size:12px; color:#dc2626; display:none;"></div>
-                        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid #f1f5f9; padding-top:16px;">
-                            <button class="quick-action-btn" onclick="document.getElementById('${modalId}').remove()">Cancel</button>
-                            <button class="btn-header-primary" style="padding:10px 24px;" onclick="app.handleUpdateUser(${userId})">Save Changes</button>
-                        </div>
-                    </div>
-                </div>
-            `);
-        } catch(e) {
-            alert('Failed to load user data: ' + (e.message || e.error));
-        }
-    },
-
-    async handleUpdateUser(userId) {
-        const name = document.getElementById('eu-name')?.value.trim();
-        const dept = document.getElementById('eu-dept')?.value.trim();
-        const designation = document.getElementById('eu-designation')?.value.trim();
-        const role = document.getElementById('eu-role')?.value;
-        const errEl = document.getElementById('eu-error');
-        try {
-            await Api.updateAdminUser(userId, { fullName: name, department: dept, designation, role });
-            document.getElementById('edit-user-modal')?.remove();
-            this.renderAdminUsers(document.getElementById('view-container'));
-        } catch(e) {
-            errEl.textContent = e.error || e.message || 'Update failed.';
-            errEl.style.display = 'block';
-        }
-    },
-
-    async handleDeactivateUser(userId, userName) {
-        if (!confirm(`Deactivate account for ${userName}? They will be unable to log in.`)) return;
-        try {
-            await Api.deactivateAdminUser(userId);
-            this.renderAdminUsers(document.getElementById('view-container'));
-        } catch(e) {
-            alert('Deactivation failed: ' + (e.error || e.message));
-        }
-    },
-
-    async handleResetUserPassword(userId, userName) {
-        if (!confirm(`Reset password for ${userName}? They will receive a temporary password.`)) return;
-        try {
-            const res = await Api.resetAdminUserPassword(userId);
-            alert(`✅ Password reset for ${userName}.\nTemporary password: ${res.temporaryPassword || 'password123'}`);
-        } catch(e) {
-            alert('Password reset failed: ' + (e.error || e.message));
-        }
-    },
-
-    // ==========================================
-    // 12. ESCALATION ACTIONS
-    // ==========================================
-    async handleAcknowledgeComplaint(complaintId) {
-        try {
-            const res = await Api.acknowledgeComplaint(complaintId);
-            alert(`✅ ${res.message || 'Complaint acknowledged successfully.'}`);
-            this.renderDashboard(document.getElementById('view-container'));
-        } catch(e) {
-            alert('Failed to acknowledge: ' + (e.error || e.message || 'Server error'));
-        }
-    },
-
-    async runEscalationCheck() {
-        const btn = event?.target;
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Running...'; }
-        try {
-            const res = await Api.checkEscalations();
-            const msg = `⚡ Escalation Audit Complete.\n` +
-                `✅ Newly Escalated: ${res.newlyEscalatedCount || 0}\n` +
-                `🔺 Total Active Escalations: ${res.totalActiveEscalations || 0}\n\n` +
-                (res.escalated && res.escalated.length > 0
-                    ? res.escalated.map(e => `• #${e.complaintId} — ${e.category} (${e.overdueBy || 'overdue'})`).join('\n')
-                    : 'No new escalations found.'
-                );
-            alert(msg);
-            this.renderDashboard(document.getElementById('view-container'));
-        } catch(e) {
-            alert('Escalation check failed: ' + (e.error || e.message || 'Server error'));
-        } finally {
-            if (btn) { btn.disabled = false; btn.textContent = '⚡ Run SLA Escalation Audit'; }
-        }
-    },
-
-    // ==========================================
-    // 13. PASSWORD CHANGE HANDLER
-    // ==========================================
-    async handleChangePassword() {
-        const current = document.getElementById('pwd-current')?.value;
-        const newPwd = document.getElementById('pwd-new')?.value;
-        const confirm = document.getElementById('pwd-confirm')?.value;
-        const banner = document.getElementById('pwd-change-banner');
-
-        const showBanner = (msg, success) => {
-            banner.style.background = success ? '#ecfdf5' : '#fef2f2';
-            banner.style.color = success ? '#065f46' : '#dc2626';
-            banner.style.border = `1px solid ${success ? '#a7f3d0' : '#fca5a5'}`;
-            banner.textContent = msg;
-            banner.style.display = 'block';
-        };
-
-        if (!current || !newPwd || !confirm) { showBanner('All password fields are required.', false); return; }
-        if (newPwd !== confirm) { showBanner('New passwords do not match.', false); return; }
-        if (newPwd.length < 8) { showBanner('New password must be at least 8 characters.', false); return; }
-
-        try {
-            const res = await Api.changePassword({ currentPassword: current, newPassword: newPwd });
-            showBanner('✅ ' + (res.message || 'Password changed successfully!'), true);
-            document.getElementById('pwd-current').value = '';
-            document.getElementById('pwd-new').value = '';
-            document.getElementById('pwd-confirm').value = '';
-        } catch(e) {
-            showBanner('Error: ' + (e.error || e.message || 'Failed to change password.'), false);
         }
     }
 };

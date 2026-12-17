@@ -71,7 +71,7 @@
     },
     "Electricity": {
       "department": "Electrical Maintenance",
-      "assigned_person": "Chief Electrician"
+      "assigned_person": "Maintenance Admin"
     },
     "Lift/Elevator": {
       "department": "Lift Maintenance Dept",

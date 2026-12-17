@@ -1,7 +1,54 @@
 // API Client for PROBLEMINT Backend
-const API_BASE = '/api';
+const _metaApiBase = (typeof document !== 'undefined')
+    ? document.querySelector('meta[name="api-base-url"]')?.getAttribute('content')?.trim()
+    : '';
+const _isLocalHost = (typeof window !== 'undefined')
+    && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const API_BASE = (
+    window.PROBLEMINT_API_BASE
+    || (_isLocalHost ? '/api' : _metaApiBase)
+    || 'https://problemint-api.onrender.com/api'
+).replace(/\/$/, '');
+const BACKEND_ORIGIN = /^https?:\/\//i.test(API_BASE) ? new URL(API_BASE).origin : '';
 
 const Api = {
+    getHealth() { return this.get('/health'); },
+    checkAuth() { return this.get('/check-auth'); },
+    resolveMediaUrl(path) {
+        if (!path) return '';
+        if (/^(https?:|blob:|data:)/i.test(path)) return path;
+        if (BACKEND_ORIGIN && path.startsWith('/')) return `${BACKEND_ORIGIN}${path}`;
+        return path;
+    },
+
+    async request(url, options = {}) {
+        const controller = new AbortController();
+        const timeoutMs = options.timeoutMs || 25000;
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const { timeoutMs: _ignored, ...fetchOpts } = options;
+            const res = await fetch(url, {
+                credentials: 'include',
+                signal: controller.signal,
+                ...fetchOpts
+            });
+            return await this.parseResponse(res);
+        } catch (e) {
+            if (e && e.name === 'AbortError') {
+                const timeoutErr = new Error('The server is taking longer than expected to respond (it may be waking up). Please try again.');
+                timeoutErr.isNetworkError = true;
+                throw timeoutErr;
+            }
+            if (e && (e.name === 'TypeError' || /failed to fetch|networkerror/i.test(e.message || ''))) {
+                const netErr = new Error("We're having trouble connecting to the server. Please try again.");
+                netErr.isNetworkError = true;
+                throw netErr;
+            }
+            throw e;
+        } finally {
+            clearTimeout(timer);
+        }
+    },
     async parseResponse(res) {
         const text = await res.text();
         let data = null;
@@ -27,8 +74,7 @@ const Api = {
 
     async get(endpoint) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`);
-            return await this.parseResponse(res);
+            return await this.request(`${API_BASE}${endpoint}`);
         } catch (e) {
             console.error('API GET Error:', e);
             throw e;
@@ -37,12 +83,11 @@ const Api = {
 
     async post(endpoint, data) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`, {
+            return await this.request(`${API_BASE}${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API POST Error:', e);
             throw e;
@@ -51,12 +96,11 @@ const Api = {
 
     async put(endpoint, data) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`, {
+            return await this.request(`${API_BASE}${endpoint}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API PUT Error:', e);
             throw e;
@@ -65,10 +109,9 @@ const Api = {
 
     async delete(endpoint) {
         try {
-            const res = await fetch(`${API_BASE}${endpoint}`, {
+            return await this.request(`${API_BASE}${endpoint}`, {
                 method: 'DELETE'
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API DELETE Error:', e);
             throw e;
@@ -96,11 +139,10 @@ const Api = {
     // Photo Upload & Attachments
     async uploadPhotos(formData) {
         try {
-            const res = await fetch(`${API_BASE}/upload`, {
+            return await this.request(`${API_BASE}/upload`, {
                 method: 'POST',
                 body: formData
             });
-            return await this.parseResponse(res);
         } catch (e) {
             console.error('API Upload Error:', e);
             throw e;
@@ -122,7 +164,6 @@ const Api = {
 
     // Dashboard & Analytics
     getDashboardStats() { return this.get('/dashboard/stats'); },
-    getAnalytics() { return this.get('/analytics'); },
     getAnalytics() { return this.get('/analytics'); },
 
     // Complaints & Pre-Submission Troubleshooting
