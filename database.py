@@ -3,6 +3,9 @@ import os
 import shutil
 import tempfile
 import threading
+import logging
+
+logger = logging.getLogger('problemint.database')
 
 # Central DEMO_MODE Configuration Switch:
 # Set DEMO_MODE = True for faculty demonstration with 12 connected records (database_demo.db)
@@ -11,13 +14,29 @@ DEMO_MODE = os.environ.get('DEMO_MODE', 'true').lower() in ('true', '1', 'yes')
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 IS_SERVERLESS = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
+IS_RENDER = bool(os.environ.get('RENDER'))
 
 _db_init_lock = threading.Lock()
 _db_initialized_path = None
+_db_storage_info = {
+    'mode': 'local',
+    'persistent': True,
+    'fallbackReason': None
+}
 
 
 def _is_dir_writable(path):
     return os.path.isdir(path) and os.access(path, os.W_OK)
+
+
+def _ensure_writable_dir(dir_path):
+    if not dir_path:
+        return True
+    try:
+        os.makedirs(dir_path, exist_ok=True)
+        return _is_dir_writable(dir_path)
+    except OSError:
+        return False
 
 
 def get_source_db_path():
@@ -26,16 +45,79 @@ def get_source_db_path():
 
 
 def get_db_path():
-    custom_path = os.environ.get('PROBLEMINT_DB_PATH')
-    if custom_path:
-        return custom_path
+    global _db_storage_info
     filename = 'database_demo.db' if DEMO_MODE else 'database.db'
-    if IS_SERVERLESS or not _is_dir_writable(BASE_DIR):
+    custom_path = (os.environ.get('PROBLEMINT_DB_PATH') or '').strip()
+
+    if custom_path:
+        parent_dir = os.path.dirname(os.path.abspath(custom_path))
+        if _ensure_writable_dir(parent_dir):
+            _db_storage_info = {
+                'mode': 'persistent',
+                'persistent': True,
+                'fallbackReason': None
+            }
+            return custom_path
+
+        msg = (
+            f"Configured PROBLEMINT_DB_PATH '{custom_path}' is not writable "
+            "(persistent disk not mounted or permission denied)."
+        )
+        logger.warning("%s Falling back to ephemeral temp storage.", msg)
+        if os.environ.get('REQUIRE_PERSISTENT_DB', '').lower() in ('1', 'true', 'yes'):
+            raise RuntimeError(msg)
+
+        fallback_name = os.path.basename(custom_path) or filename
+        _db_storage_info = {
+            'mode': 'ephemeral',
+            'persistent': False,
+            'fallbackReason': (
+                'Configured PROBLEMINT_DB_PATH is unavailable; using ephemeral temporary storage '
+                '(data will reset on restart).'
+            )
+        }
+        return os.path.join(tempfile.gettempdir(), fallback_name)
+
+    if IS_SERVERLESS or IS_RENDER or not _is_dir_writable(BASE_DIR):
+        _db_storage_info = {
+            'mode': 'ephemeral',
+            'persistent': False,
+            'fallbackReason': 'Running without a mounted persistent disk; using ephemeral temporary storage.'
+        }
         return os.path.join(tempfile.gettempdir(), filename)
+
+    _db_storage_info = {
+        'mode': 'local',
+        'persistent': True,
+        'fallbackReason': None
+    }
     return os.path.join(BASE_DIR, filename)
 
 
+def get_db_status():
+    get_db_path()
+    return dict(_db_storage_info)
+
+
 DB_PATH = get_db_path()
+
+
+def _db_has_users(db_path):
+    if not os.path.exists(db_path) or os.path.getsize(db_path) == 0:
+        return False
+    try:
+        check_conn = sqlite3.connect(db_path, timeout=5.0)
+        cur = check_conn.cursor()
+        cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
+        if not cur.fetchone():
+            check_conn.close()
+            return False
+        cur.execute("SELECT COUNT(*) FROM users")
+        count = cur.fetchone()[0]
+        check_conn.close()
+        return count > 0
+    except Exception:
+        return False
 
 
 def _ensure_db_ready():
@@ -48,36 +130,32 @@ def _ensure_db_ready():
         if _db_initialized_path == db_path and os.path.exists(db_path):
             return
 
-        os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        parent_dir = os.path.dirname(os.path.abspath(db_path))
+        os.makedirs(parent_dir, exist_ok=True)
         source_path = get_source_db_path()
-        if db_path != source_path and not os.path.exists(db_path):
-            if os.path.exists(source_path) and os.path.getsize(source_path) > 0:
-                shutil.copy2(source_path, db_path)
 
-        needs_seed = not os.path.exists(db_path) or os.path.getsize(db_path) == 0
-        if not needs_seed:
+        if not _db_has_users(db_path):
+            tmp_seed_path = f"{db_path}.init.{os.getpid()}.tmp"
             try:
-                check_conn = sqlite3.connect(db_path)
-                cur = check_conn.cursor()
-                cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='users'")
-                if not cur.fetchone():
-                    needs_seed = True
+                if db_path != source_path and os.path.exists(source_path) and os.path.getsize(source_path) > 0:
+                    shutil.copy2(source_path, tmp_seed_path)
+                elif DEMO_MODE:
+                    from create_demo_database import build_demo_db
+                    build_demo_db(tmp_seed_path)
                 else:
-                    cur.execute("SELECT COUNT(*) FROM users")
-                    if cur.fetchone()[0] == 0:
-                        needs_seed = True
-                check_conn.close()
-            except Exception:
-                needs_seed = True
+                    init_db(tmp_seed_path)
+                    from init_db import seed_data
+                    seed_data(tmp_seed_path)
 
-        if needs_seed:
-            if DEMO_MODE:
-                from create_demo_database import build_demo_db
-                build_demo_db(db_path)
-            else:
-                init_db(db_path)
-                from init_db import seed_data
-                seed_data(db_path)
+                init_db(tmp_seed_path)
+                if not _db_has_users(db_path):
+                    os.replace(tmp_seed_path, db_path)
+            finally:
+                if os.path.exists(tmp_seed_path):
+                    try:
+                        os.remove(tmp_seed_path)
+                    except OSError:
+                        pass
 
         init_db(db_path)
         _db_initialized_path = db_path

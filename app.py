@@ -1,5 +1,6 @@
 import os
 import json
+import logging
 import random
 import datetime
 import tempfile
@@ -8,7 +9,8 @@ import mimetypes
 import urllib.request
 import urllib.parse
 from flask import Flask, jsonify, request, send_from_directory, session, redirect, abort
-from database import get_db, init_db, ensure_notification_reads, IS_SERVERLESS, DEMO_MODE
+from werkzeug.exceptions import HTTPException
+from database import get_db, get_db_status, init_db, ensure_notification_reads, IS_SERVERLESS, DEMO_MODE
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from services.categorization import categorizeComplaint
@@ -18,6 +20,8 @@ from services.routing import routeComplaint
 from services.escalation import checkEscalation
 
 app = Flask(__name__, static_folder='.', static_url_path='')
+if not app.logger.handlers:
+    logging.basicConfig(level=logging.INFO)
 _configured_secret = os.environ.get('FLASK_SECRET_KEY') or os.environ.get('SECRET_KEY')
 if (os.environ.get('RENDER') or os.environ.get('PRODUCTION_STRICT') == '1') and not _configured_secret:
     raise RuntimeError('Missing mandatory SECRET_KEY or FLASK_SECRET_KEY in production environment.')
@@ -142,6 +146,18 @@ def allowed_file(filename):
 
 # --- FRONTEND ROUTING ---
 
+@app.errorhandler(Exception)
+def handle_unexpected_error(exc):
+    if isinstance(exc, HTTPException):
+        if request.path.startswith('/api/'):
+            return jsonify({'error': exc.description or exc.name}), exc.code
+        return exc
+    app.logger.exception('Unhandled exception on %s %s', request.method, request.path)
+    if request.path.startswith('/api/') or request.path.startswith('/uploads/'):
+        return jsonify({'error': 'Internal server error. Please try again.'}), 500
+    return jsonify({'error': 'Internal server error.'}), 500
+
+
 @app.route('/')
 def index():
     return send_from_directory('.', 'index.html')
@@ -152,17 +168,26 @@ def api_health():
     try:
         conn = get_db()
         conn.execute('SELECT 1')
+        user_count = conn.execute('SELECT COUNT(*) FROM users').fetchone()[0]
         conn.close()
-        return jsonify({
+        storage = get_db_status()
+        payload = {
             'status': 'ok',
             'database': 'connected',
-            'demoMode': DEMO_MODE
-        }), 200
-    except Exception as exc:
+            'usersCount': user_count,
+            'demoMode': DEMO_MODE,
+            'persistence': storage['mode'],
+            'persistent': storage['persistent']
+        }
+        if storage.get('fallbackReason'):
+            payload['warning'] = storage['fallbackReason']
+        return jsonify(payload), 200
+    except Exception:
+        app.logger.exception('Health check failed')
         return jsonify({
             'status': 'error',
             'database': 'disconnected',
-            'error': str(exc)
+            'error': 'Database health check failed'
         }), 503
 
 # --- AUTHENTICATION & USERS ---
