@@ -1,202 +1,289 @@
-# Complaint Intelligence System
+# ⚡ PROBLEMINT — Complaint Intelligence System
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:090E1A,50:312E81,100:2563EB&height=220&section=header&text=PROBLEMINT&fontSize=65&fontColor=FFFFFF&fontAlignY=38&desc=Turning%20Campus%20Problems%20Into%20Actionable%20Solutions&descAlignY=60&descSize=16" width="100%" />
+
+<br/>
+
 ### Intelligent Campus Complaint Management, Tracking & Problem Prevention
 
-A smart campus complaint management platform that transforms everyday problem reports into structured, actionable and trackable complaints through automated analysis, intelligent categorisation, department routing and transparent resolution tracking.
+<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=500&size=18&duration=3000&pause=900&color=60A5FA&center=true&vCenter=true&width=750&lines=Report+Smarter.+Resolve+Faster.;One+Complaint.+Multiple+Actionable+Issues.;From+Problem+Reporting+to+Institutional+Insights." alt="Animated typing text" />
+
+<br/>
+
+[![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org/)
+[![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
+
+<br/>
+
+**A smarter approach to campus problem management.**
+
+[Explore Features](#-key-features) · [Architecture](#-system-architecture) · [Installation](#-getting-started) · [Workflow](#-how-it-works)
+
+</div>
 
 ---
 
-## 1. About the Project
+## 🌌 About PROBLEMINT
 
-Managing campus complaints can be challenging when problems are reported through different channels, assigned to the wrong departments or left without proper follow-up.
+Campus problems are often reported through disconnected channels, assigned to the wrong departments, or left without transparent follow-up.
 
-The **Complaint Intelligence System** provides a centralised platform where students and institutional staff can report problems, monitor progress and receive resolution updates.
+**PROBLEMINT** is a Complaint Intelligence System designed to transform ordinary campus problem reports into structured, actionable, and independently trackable complaints.
 
-The system analyses complaint descriptions, identifies individual issues, suggests relevant categories, detects priority and location, and routes complaints to the appropriate department.
+Instead of simply collecting complaints, PROBLEMINT focuses on the complete complaint journey:
 
-Beyond handling individual complaints, the platform aims to help administrators identify recurring campus problems and improve institutional accountability.
+- Understand the reported problem.
+- Identify multiple issues within a single description.
+- Categorise and prioritise each issue.
+- Route complaints to the appropriate department.
+- Track acknowledgement and resolution.
+- Identify recurring problems through institutional analytics.
 
-## 2. Key Features
-
-### 2.1 Intelligent Multi-Issue Detection
-A single complaint can contain multiple unrelated problems. The system analyses the submitted description and separates distinct issues into independently manageable sub-tickets.
-
-**Example:**
-
-A user reports:
-
-"The hostel food quality is poor, the water cooler near Block B is not working, Wi-Fi is slow, the washroom is dirty and the lift is not working."
-
-The system is designed to identify five separate issues rather than treating the entire description as one complaint.
-
-### 2.2 Automated Categorisation and Priority Detection
-- Maps complaints across 39 configured institutional categories.
-- Identifies the likely nature of the reported issue.
-- Detects location information from complaint descriptions.
-- Assigns a priority level: Low, Medium, High or Critical.
-- Uses rule-based intelligence to process complaint information.
-
-### 2.3 Department-Based Complaint Routing
-Complaints are routed using configurable category-to-department mappings.
-
-Example routing:
-
-| Complaint | Responsible department |
-|---|---|
-| Hostel food quality | Mess / Food Administration |
-| Water supply | Water & Maintenance |
-| Internet connectivity | Network Administration |
-| Washroom cleanliness | Housekeeping |
-| Lift malfunction | Lift Maintenance |
-
-### 2.4 Transparent Complaint Journey
-Users can monitor the progress of their complaints through a lifecycle timeline.
-
-**Complaint lifecycle:**
-
-Submitted → AI Categorised → Forwarded → Seen → Accepted → Action Started → Resolved → Closed / Reopened
-
-The timeline records relevant activity, including timestamps and responsible users, where supported by the implementation.
-
-### 2.5 Department Acknowledgement Monitoring
-The system tracks whether the assigned department has viewed and acknowledged a complaint.
-
-It maintains:
-- Seen status.
-- Viewing timestamp.
-- Responsible department user.
-- Acknowledgement status.
-- Complaint activity history.
-
-### 2.6 SLA and Escalation Management
-Complaints can be monitored against configured response deadlines.
-
-When acknowledgement or action is delayed beyond the applicable SLA, the escalation mechanism can flag the complaint for further attention.
-
-### 2.7 NEXUS AI — Intelligent Assistant
-NEXUS AI is the platform's assistant interface.
-
-It is intended to help users understand complaint workflows and support authorised users in accessing relevant complaint intelligence and analytics.
-
-Its available capabilities depend on the configured backend integration.
-
-### 2.8 Institutional Analytics and Problem Prevention
-The platform includes administrative intelligence modules intended to support:
-- Complaint analytics.
-- Category distribution.
-- Incident monitoring.
-- Resolution history.
-- Recurring-problem identification.
-- Prevention recommendations.
-- Department-level monitoring.
+> **Our vision:** Move beyond complaint registration towards intelligent, transparent, and accountable campus problem management.
 
 ---
 
-## 3. User Roles and Access Management
+## ✨ Key Features
+
+<table>
+<tr>
+<td width="50%">
+
+### 🧠 Multi-Issue Detection
+
+Identify multiple independent problems from a single complaint and convert them into separately manageable issues.
+
+</td>
+<td width="50%">
+
+### 🎯 Intelligent Categorisation
+
+Process complaint descriptions across 39 configured institutional categories using rule-based intelligence.
+
+</td>
+</tr>
+<tr>
+<td>
+
+### 🚦 Priority Detection
+
+Classify complaints into Low, Medium, High, and Critical priority levels.
+
+</td>
+<td>
+
+### 🏢 Smart Department Routing
+
+Use configurable category-to-department mappings to direct complaints to responsible teams.
+
+</td>
+</tr>
+<tr>
+<td>
+
+### 📍 Location Identification
+
+Identify relevant campus location information from submitted complaint descriptions.
+
+</td>
+<td>
+
+### ⏱️ SLA & Escalation Monitoring
+
+Monitor acknowledgement and action deadlines and flag delayed complaints for further attention.
+
+</td>
+</tr>
+<tr>
+<td>
+
+### 📊 Institutional Analytics
+
+Explore complaint trends, category distribution, incidents, resolutions, and recurring problems.
+
+</td>
+<td>
+
+### 🤖 NEXUS AI Assistant
+
+An assistant interface designed to support complaint workflows and access to relevant institutional intelligence.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🖥️ Application Showcase
+
+The following sections are intended for screenshots captured from the actual application.
+
+<div align="center">
+
+### 01 — Application Landing Page
+
+<img src="docs/images/landing-page.png" width="95%" alt="PROBLEMINT landing page"/>
+
+### 02 — User Dashboard
+
+<img src="docs/images/dashboard.png" width="95%" alt="PROBLEMINT dashboard"/>
+
+### 03 — Complaint Submission & Tracking
+
+<img src="docs/images/complaint-tracking.png" width="95%" alt="Complaint tracking interface"/>
+
+### 04 — Institutional Analytics
+
+<img src="docs/images/analytics.png" width="95%" alt="Analytics dashboard"/>
+
+</div>
+
+> 📸 Replace these image paths with screenshots from your running application. Create the `docs/images/` folder and add the corresponding images.
+
+---
+
+## 🔍 Intelligent Multi-Issue Processing
+
+One of PROBLEMINT's central ideas is that a single complaint may contain multiple unrelated problems.
+
+### Example input
+
+> "The hostel food quality is poor, the water cooler near Block B is not working, Wi-Fi is slow, the washroom is dirty and the lift is not working."
+
+### How PROBLEMINT structures the report
+
+| Identified issue | Category | Responsible department |
+|---|---|---|
+| Poor hostel food | Hostel Food | Mess / Food Administration |
+| Water cooler malfunction | Water Supply | Water & Maintenance |
+| Slow Wi-Fi | Internet / Wi-Fi | Network Administration |
+| Dirty washroom | Sanitization | Housekeeping |
+| Lift malfunction | Lift / Elevator | Lift Maintenance |
+
+**Result:** One complex report becomes five independently manageable issues.
+
+---
+
+## 🔄 Complaint Lifecycle
+
+PROBLEMINT is designed around a transparent complaint journey, allowing users and authorised departments to follow the progress of reported problems.
+
+```mermaid
+flowchart TD
+    A["📝 Complaint Submitted"] --> B["🧠 Automated Analysis"]
+    B --> C["🔍 Multi-Issue Detection"]
+    C --> D["🏷️ Categorisation"]
+    D --> E["🚦 Priority Detection"]
+    E --> F["📍 Location Identification"]
+    F --> G["🏢 Department Routing"]
+    G --> H["👁️ Department Acknowledgement"]
+    H --> I["🛠️ Action Started"]
+    I --> J["✅ Resolution"]
+    J --> K["🔄 User Verification"]
+    K --> L["📊 Institutional Insights"]
+
+    classDef start fill:#172554,stroke:#3B82F6,color:#fff
+    classDef process fill:#312E81,stroke:#818CF8,color:#fff
+    classDef finish fill:#064E3B,stroke:#34D399,color:#fff
+
+    class A start
+    class B,C,D,E,F,G,H,I process
+    class J,K,L finish
+```
+
+### Lifecycle stages
+
+`Submitted → AI Categorised → Forwarded → Seen → Accepted → Action Started → Resolved → Closed / Reopened`
+
+---
+
+## 👥 User Roles & Access Management
 
 The application supports nine institutional roles with role-based access.
 
-| Role | Primary responsibility |
+| Role | Responsibility |
 |---|---|
-| Student | Submit and track personal complaints |
-| Teaching Staff | Report campus issues and access permitted staff features |
-| Non-Teaching Staff | Report and manage authorised operational issues |
-| Research Staff | Report research-related and campus issues |
-| Lab Technician | Handle authorised laboratory-related issues |
-| Maintenance Worker | Manage assigned maintenance tasks |
-| Housekeeping Staff | Manage assigned housekeeping tasks |
-| Department Admin | Manage department complaints, assignments and analytics |
-| Institutional Admin | Oversee institution-wide operations and user management |
+| 🎓 Student | Submit and track personal complaints |
+| 👨‍🏫 Teaching Staff | Report campus issues and access permitted staff features |
+| 🧑‍💼 Non-Teaching Staff | Report and manage authorised operational issues |
+| 🔬 Research Staff | Report research-related and campus issues |
+| 🧪 Lab Technician | Handle authorised laboratory-related issues |
+| 🔧 Maintenance Worker | Manage assigned maintenance tasks |
+| 🧹 Housekeeping Staff | Manage assigned housekeeping tasks |
+| 🏢 Department Admin | Manage department complaints and assignments |
+| 🛡️ Institutional Admin | Oversee institution-wide operations and users |
 
 Each role receives access according to its authorised responsibilities and data permissions.
 
 ---
 
-## 4. How the System Works
+## 🏗️ System Architecture
 
-The complaint-processing workflow follows these stages:
+PROBLEMINT follows a modular Flask-based architecture that separates the user interface, application logic, complaint intelligence services, and database operations.
 
-1. **Problem Reporting:** A user submits a complaint through the campus portal.
-2. **Input Analysis:** The system processes the complaint description.
-3. **Issue Separation:** Multiple independent problems are separated into individual tickets when detected.
-4. **Categorisation:** Each issue is mapped to a configured category.
-5. **Priority Detection:** The system determines an appropriate priority level.
-6. **Location Identification:** Relevant campus location information is extracted.
-7. **Department Routing:** The issue is assigned to the responsible department or officer.
-8. **Acknowledgement:** The assigned department views and acknowledges the complaint.
-9. **Resolution:** The responsible team updates the complaint status.
-10. **User Verification:** The reporting user can verify the resolution.
-11. **Problem Insights:** Administrators can examine complaint trends and recurring issues.
+```mermaid
+flowchart TB
+    U["👤 Users & Administrators"]
+    UI["🌐 HTML5 + CSS3 + JavaScript"]
+    API["⚙️ Flask Application & REST APIs"]
+    AUTH["🔐 Authentication & RBAC"]
+    SERVICES["🧠 Complaint Intelligence Services"]
+    DB[("🗄️ SQLite Database")]
+    ANALYTICS["📊 Department Workspace & Analytics"]
 
----
+    U --> UI
+    UI --> API
+    API --> AUTH
+    AUTH --> SERVICES
+    SERVICES --> DB
+    DB --> ANALYTICS
 
-## 5. System Architecture
+    classDef frontend fill:#1E3A8A,stroke:#60A5FA,color:#fff
+    classDef backend fill:#312E81,stroke:#A78BFA,color:#fff
+    classDef storage fill:#064E3B,stroke:#34D399,color:#fff
 
-The application follows a modular Flask-based architecture.
-
-### Presentation Layer
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Chart.js
-- Fetch API
-
-### Application Layer
-- Flask application and REST API endpoints.
-- Authentication and session management.
-- Role-based access control.
-- Complaint lifecycle management.
-- AI-assisted analysis services.
-- Department routing.
-- Escalation management.
-- Analytics and NEXUS AI integration.
+    class UI frontend
+    class API,AUTH,SERVICES backend
+    class DB,ANALYTICS storage
+```
 
 ### Intelligence Services
-- `categorization.py`
-- `complaint_splitter.py`
-- `priority.py`
-- `routing.py`
-- `escalation.py`
 
-### Data Layer
-- SQLite database.
-- User and role information.
-- Complaint records.
-- Department assignments.
-- Status history and notifications.
-
-### Architecture Flow
-
-User Interface
-↓
-Flask API and Authentication
-↓
-Complaint Processing Services
-↓
-Categorisation, Splitting, Priority and Routing
-↓
-SQLite Database
-↓
-Department Workspace and Administrative Analytics
-
----
-
-## 6. Technology Stack
-
-| Technology | Purpose |
+| Module | Purpose |
 |---|---|
-| Python | Backend programming |
-| Flask | Web application and API framework |
-| SQLite 3 | Database |
-| HTML5 | Frontend structure |
-| CSS3 | Styling and responsive layouts |
-| JavaScript | Frontend interactions and API communication |
-| Chart.js | Analytics visualisations |
-| Werkzeug | Password hashing utilities |
-| GitHub | Version control |
+| `categorization.py` | Complaint categorisation |
+| `complaint_splitter.py` | Multi-issue separation |
+| `priority.py` | Priority detection |
+| `routing.py` | Department routing |
+| `escalation.py` | Escalation management |
 
 ---
 
-## 7. Installation and Setup
+## 🛠️ Technology Stack
+
+<div align="center">
+
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML5 · CSS3 · JavaScript |
+| Backend | Python · Flask |
+| Database | SQLite 3 |
+| Visualisation | Chart.js |
+| Authentication | Flask sessions · Werkzeug |
+| Communication | Fetch API · REST APIs |
+| Version Control | Git · GitHub |
+
+</div>
+
+---
+
+## ⚙️ Getting Started
+
+Follow these steps to run PROBLEMINT locally.
 
 ### Prerequisites
 
@@ -205,41 +292,37 @@ Department Workspace and Administrative Analytics
 - Git
 - A modern web browser
 
-### Step 1: Clone the repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Kavinesh2008/Problemint.git
 ```
 
-### Step 2: Navigate to the project directory
+### 2. Navigate to the project
 
 ```bash
 cd Problemint
 ```
 
-### Step 3: Install dependencies
+### 3. Install dependencies
 
 ```bash
-pip install flask
+pip install -r requirements.txt
 ```
 
-Install any additional dependencies listed in the project's requirements file, if available.
-
-### Step 4: Initialise the database
+### 4. Initialise the database
 
 ```bash
 python init_db.py
 ```
 
-This prepares the SQLite database and initial demonstration data.
-
-### Step 5: Start the application
+### 5. Start the Flask application
 
 ```bash
 python app.py
 ```
 
-### Step 6: Open the application
+### 6. Open in your browser
 
 ```text
 http://127.0.0.1:5000
@@ -247,72 +330,74 @@ http://127.0.0.1:5000
 
 ---
 
-## 8. Demonstration Scenario
+## 💡 What Makes PROBLEMINT Different?
 
-### Multi-Issue Complaint Processing
+| Traditional complaint systems | PROBLEMINT approach |
+|---|---|
+| One report treated as one issue | Multiple issues can be separated |
+| Manual categorisation | Automated rule-based categorisation |
+| Unclear department assignment | Configurable department routing |
+| Limited progress visibility | Complaint lifecycle tracking |
+| Delayed follow-up | SLA and escalation monitoring |
+| Reactive complaint handling | Recurring-problem insights |
 
-**Sample complaint:**
+### Core differentiators
 
-"The hostel food quality is poor, the water cooler near Block B is not working, Wi-Fi is slow, the washroom is dirty and the lift is not working."
-
-The system is designed to process the description into the following independent issues:
-
-| Issue | Category | Assigned department |
-|---|---|---|
-| Poor hostel food | Hostel Food | Mess / Food Administration |
-| Water cooler malfunction | Water Supply | Water & Maintenance |
-| Slow Wi-Fi | Internet / Wi-Fi | Network Administration |
-| Dirty washroom | Sanitization | Housekeeping |
-| Lift malfunction | Lift / Elevator | Lift Maintenance |
-
-Each resulting ticket can be tracked independently through its assigned department and complaint lifecycle.
-
-This demonstrates the project's central idea: **one complex report can become multiple actionable and independently trackable issues.**
-
----
-
-## 9. Project Novelty
-
-The project's main contribution is the integration of multiple complaint-intelligence capabilities into a single institutional workflow.
-
-**Key differentiators:**
-
-1. Multi-issue complaint separation instead of treating every submission as one issue.
-2. Automated categorisation and context-based priority detection.
+1. Multi-issue complaint separation.
+2. Automated categorisation and priority detection.
 3. Location-aware department routing.
-4. Transparent complaint viewing and acknowledgement telemetry.
-5. SLA-based escalation monitoring.
-6. Recurring-problem analysis to support preventive institutional action.
-
-Rather than focusing only on complaint registration, the system aims to support the complete journey from reporting to resolution and institutional learning.
+4. Department acknowledgement monitoring.
+5. SLA-based escalation management.
+6. Analytics for recurring-problem identification.
 
 ---
 
-## 10. Future Enhancements
+## 🚀 Future Roadmap
 
-The following enhancements are proposed for future development:
+The following are proposed enhancements, not claims of completed functionality.
 
-- **LLM Integration:** Use an external or locally hosted language model to improve understanding of ambiguous complaint descriptions.
-- **Advanced Complaint Intelligence:** Improve categorisation, issue separation and root-cause analysis using validated data.
-- **Interactive Campus Map:** Visualise complaint locations and recurring problem areas.
-- **Email and SMS Alerts:** Notify users and administrators about updates and SLA breaches.
-- **Persistent Cloud Database:** Migrate to managed PostgreSQL for reliable production persistence.
-- **Secure Cloud File Storage:** Store complaint photographs and evidence using persistent object storage.
-- **Institutional Multi-Tenancy:** Support multiple campuses with configurable departments and routing rules.
-- **Advanced Analytics:** Provide detailed institutional reports and department performance insights.
-- **Multilingual Support:** Introduce Tamil and other language options.
-
----
-
-## 11. Project Vision
-
-The vision of the Complaint Intelligence System is to make campus complaint management more transparent, organised and accountable.
-
-By combining structured complaint processing, automated analysis, department-level workflows and recurring-problem insights, the platform aims to help educational institutions move beyond simple complaint registration towards smarter campus problem management.
+- [ ] Advanced language-model integration for ambiguous complaints.
+- [ ] Improved root-cause analysis.
+- [ ] Interactive campus complaint map.
+- [ ] Email and SMS notifications.
+- [ ] Persistent managed cloud database.
+- [ ] Secure cloud file storage.
+- [ ] Multi-campus institutional support.
+- [ ] Advanced department performance analytics.
+- [ ] Tamil and multilingual support.
 
 ---
 
-**Developed as a Design Thinking & Innovation Project**
+## 🎯 Project Vision
+
+PROBLEMINT aims to make campus problem management more transparent, structured, and accountable.
+
+By combining complaint processing, issue separation, department workflows, acknowledgement monitoring, and institutional insights, the platform seeks to help educational institutions move from simply collecting complaints to understanding and preventing recurring problems.
+
+---
+
+## 👨‍💻 Development Team
+
+<div align="center">
+
+### Developed by
+
+**Kavinesh M**
 
 Department of Computer Science and Engineering  
 Sri Eshwar College of Engineering
+
+**Design Thinking & Innovation Project**
+
+<br/>
+
+[![GitHub](https://img.shields.io/badge/GitHub-Kavinesh2008-181717?style=for-the-badge&logo=github)](https://github.com/Kavinesh2008)
+[![Repository](https://img.shields.io/badge/Project-PROBLEMINT-2563EB?style=for-the-badge&logo=github)](https://github.com/Kavinesh2008/Problemint)
+
+<br/>
+
+*Building smarter systems for real-world problems.*
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2563EB,50:312E81,100:090E1A&height=120&section=footer" width="100%"/>
+
+</div>
