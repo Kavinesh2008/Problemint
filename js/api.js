@@ -7,7 +7,7 @@ const _isLocalHost = (typeof window !== 'undefined')
 const API_BASE = (
     window.PROBLEMINT_API_BASE
     || (_isLocalHost ? '/api' : _metaApiBase)
-    || 'https://problemint-api.onrender.com/api'
+    || 'https://problemint-api-test.onrender.com/api'
 ).replace(/\/$/, '');
 const BACKEND_ORIGIN = /^https?:\/\//i.test(API_BASE) ? new URL(API_BASE).origin : '';
 

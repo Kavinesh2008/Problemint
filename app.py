@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import logging
 import random
@@ -61,6 +62,17 @@ _raw_cors = os.environ.get('CORS_ALLOWED_ORIGINS', 'https://problemint.vercel.ap
 CORS_ALLOWED_ORIGINS = [
     o.strip().rstrip('/') for o in _raw_cors.split(',') if o.strip()
 ]
+VERCEL_PREVIEW_ORIGIN_RE = re.compile(r'^https://problemint(?:-[a-z0-9-]+)?\.vercel\.app$', re.IGNORECASE)
+
+
+def _is_allowed_cors_origin(origin):
+    if not origin:
+        return False
+    if origin in CORS_ALLOWED_ORIGINS:
+        return True
+    if VERCEL_PREVIEW_ORIGIN_RE.match(origin):
+        return True
+    return False
 
 PROTECTED_STATIC_EXTENSIONS = {'.py', '.pyc', '.db', '.sqlite', '.json', '.md', '.sql', '.csv', '.env', '.xml'}
 PROTECTED_STATIC_PREFIXES = ('/.git', '/.vscode', '/services', '/Datasets', '/Database', '/src', '/target', '/__pycache__')
@@ -68,7 +80,7 @@ PROTECTED_STATIC_PREFIXES = ('/.git', '/.vscode', '/services', '/Datasets', '/Da
 
 @app.before_request
 def handle_cors_preflight_and_static_guard():
-    if request.method == 'OPTIONS' and request.path.startswith('/api/'):
+    if request.method == 'OPTIONS' and (request.path.startswith('/api/') or request.path.startswith('/uploads/')):
         return ('', 204)
     path = request.path or '/'
     if path.startswith('/api/') or path.startswith('/uploads/') or path == '/':
@@ -85,7 +97,7 @@ def handle_cors_preflight_and_static_guard():
 @app.after_request
 def apply_cors_headers(response):
     origin = (request.headers.get('Origin') or '').rstrip('/')
-    if origin and origin in CORS_ALLOWED_ORIGINS:
+    if _is_allowed_cors_origin(origin):
         response.headers['Access-Control-Allow-Origin'] = origin
         response.headers['Access-Control-Allow-Credentials'] = 'true'
         response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
