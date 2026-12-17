@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="api-base-url" content="https://problemint-api.onrender.com/api">
+    <meta name="api-base-url" content="https://problemint-api-test.onrender.com/api">
     <title>PROBLEMINT — Every Problem Deserves a Solution</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Manrope:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="css/styles.css?v=20261028_adminmetrics">
 </head>
+
 <body class="app-body">
 
     <!-- ========================================================== -->
@@ -21,34 +25,51 @@
         <!-- Public Navbar -->
         <nav class="public-nav">
             <div class="public-nav-inner">
-                <a href="#" class="pub-logo" onclick="app.showPublicHome(); history.replaceState(null, '', window.location.pathname); return false;">
+                <a href="#" class="pub-logo"
+                    onclick="app.showPublicHome(); history.replaceState(null, '', window.location.pathname); return false;">
                     <div class="pub-logo-icon">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
                         </svg>
                     </div>
                     <span class="pub-logo-name">PROBLEMINT</span>
                 </a>
                 <div class="pub-nav-links">
-                    <a href="#how-it-works-section" class="pub-nav-link" onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'}); return false;">How It Works</a>
-                    <a href="#features-section" class="pub-nav-link" onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'}); return false;">Features</a>
-                    <a href="#trust-section" class="pub-nav-link" onclick="document.getElementById('trust-section').scrollIntoView({behavior:'smooth'}); return false;">About</a>
+                    <a href="#how-it-works-section" class="pub-nav-link"
+                        onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'}); return false;">How
+                        It Works</a>
+                    <a href="#features-section" class="pub-nav-link"
+                        onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'}); return false;">Features</a>
+                    <a href="#trust-section" class="pub-nav-link"
+                        onclick="document.getElementById('trust-section').scrollIntoView({behavior:'smooth'}); return false;">About</a>
                     <div id="pub-nav-auth-buttons" style="display:inline-flex; align-items:center; gap:8px;">
                         <button class="pub-signin-btn" onclick="app.showRoleSelection()">Campus Sign In</button>
-                        <button class="pub-signin-btn" style="background:transparent; border-color:#cbd5e1; color:#475569;" onclick="app.showRoleSelection()">Staff &amp; Admin</button>
+                        <button class="pub-signin-btn"
+                            style="background:transparent; border-color:#cbd5e1; color:#475569;"
+                            onclick="app.showRoleSelection()">Staff &amp; Admin</button>
                         <button class="pub-cta-btn" onclick="app.handleReportProblemClick()">Report a Problem</button>
                     </div>
                 </div>
                 <button class="pub-mobile-menu-btn" onclick="app.toggleMobileMenu()" aria-label="Menu">
-                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
                 </button>
             </div>
             <div class="pub-mobile-menu hidden" id="pub-mobile-menu">
-                <a href="#" class="pub-mobile-link" onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'}); app.toggleMobileMenu();">How It Works</a>
-                <a href="#" class="pub-mobile-link" onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'}); app.toggleMobileMenu();">Features</a>
-                <a href="#" class="pub-mobile-link" onclick="document.getElementById('trust-section').scrollIntoView({behavior:'smooth'}); app.toggleMobileMenu();">About</a>
+                <a href="#" class="pub-mobile-link"
+                    onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'}); app.toggleMobileMenu();">How
+                    It Works</a>
+                <a href="#" class="pub-mobile-link"
+                    onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'}); app.toggleMobileMenu();">Features</a>
+                <a href="#" class="pub-mobile-link"
+                    onclick="document.getElementById('trust-section').scrollIntoView({behavior:'smooth'}); app.toggleMobileMenu();">About</a>
                 <button class="pub-mobile-cta" onclick="app.showRoleSelection()">Sign In / Report a Problem</button>
             </div>
         </nav>
@@ -61,29 +82,48 @@
                         <span class="hero-badge-dot"></span>
                         AI-Powered Institutional Platform
                     </div>
-                    <h1 class="hero-headline">Every Problem<br>Deserves a<br><span class="hero-highlight">Solution.</span></h1>
-                    <p class="hero-subtext">An intelligent platform that helps your institution understand problems, coordinate solutions and prevent issues from recurring — so students and staff can focus on what matters most.</p>
+                    <h1 class="hero-headline">Every Problem<br>Deserves a<br><span
+                            class="hero-highlight">Solution.</span></h1>
+                    <p class="hero-subtext">An intelligent platform that helps your institution understand problems,
+                        coordinate solutions and prevent issues from recurring — so students and staff can focus on what
+                        matters most.</p>
                     <div class="hero-actions">
                         <button class="hero-primary-btn" onclick="app.handleReportProblemClick()">
-                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
                             Report a Problem
                         </button>
-                        <button class="hero-secondary-btn" onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'})">
+                        <button class="hero-secondary-btn"
+                            onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'})">
                             Explore How It Works
-                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
                         </button>
                     </div>
                     <div class="hero-trust-row">
                         <div class="hero-trust-item">
-                            <svg width="16" height="16" fill="none" stroke="#10b981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <svg width="16" height="16" fill="none" stroke="#10b981" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
                             AI-assisted pre-resolution
                         </div>
                         <div class="hero-trust-item">
-                            <svg width="16" height="16" fill="none" stroke="#10b981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <svg width="16" height="16" fill="none" stroke="#10b981" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
                             Real-time complaint tracking
                         </div>
                         <div class="hero-trust-item">
-                            <svg width="16" height="16" fill="none" stroke="#10b981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <svg width="16" height="16" fill="none" stroke="#10b981" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
                             Automatic escalation alerts
                         </div>
                     </div>
@@ -93,7 +133,10 @@
                     <div class="journey-illustration">
                         <div class="journey-card journey-card--submit">
                             <div class="journey-card-icon" style="background:#eef2ff;">
-                                <svg width="20" height="20" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                <svg width="20" height="20" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
                             </div>
                             <div>
                                 <div class="journey-card-label">1. Report</div>
@@ -103,7 +146,10 @@
                         <div class="journey-arrow">↓</div>
                         <div class="journey-card journey-card--ai">
                             <div class="journey-card-icon" style="background:#f0fdf4;">
-                                <svg width="20" height="20" fill="none" stroke="#10b981" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                                <svg width="20" height="20" fill="none" stroke="#10b981" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                </svg>
                             </div>
                             <div>
                                 <div class="journey-card-label">2. AI Assists</div>
@@ -113,7 +159,10 @@
                         <div class="journey-arrow">↓</div>
                         <div class="journey-card journey-card--route">
                             <div class="journey-card-icon" style="background:#fff7ed;">
-                                <svg width="20" height="20" fill="none" stroke="#f59e0b" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <svg width="20" height="20" fill="none" stroke="#f59e0b" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
                             </div>
                             <div>
                                 <div class="journey-card-label">3. Auto-Routed</div>
@@ -123,7 +172,10 @@
                         <div class="journey-arrow">↓</div>
                         <div class="journey-card journey-card--resolved">
                             <div class="journey-card-icon" style="background:#ecfdf5;">
-                                <svg width="20" height="20" fill="none" stroke="#059669" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <svg width="20" height="20" fill="none" stroke="#059669" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                             </div>
                             <div>
                                 <div class="journey-card-label">4. Resolved</div>
@@ -145,7 +197,10 @@
                     <div class="hiw-step">
                         <div class="hiw-step-number">1</div>
                         <div class="hiw-step-icon">
-                            <svg width="28" height="28" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                            <svg width="28" height="28" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
                         </div>
                         <h3>Tell Us Your Problem</h3>
                         <p>Type naturally — describe what's wrong in your own words. No complicated forms.</p>
@@ -154,16 +209,23 @@
                     <div class="hiw-step">
                         <div class="hiw-step-number">2</div>
                         <div class="hiw-step-icon">
-                            <svg width="28" height="28" fill="none" stroke="#7c3aed" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                            <svg width="28" height="28" fill="none" stroke="#7c3aed" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                            </svg>
                         </div>
                         <h3>Get Instant AI Assistance</h3>
-                        <p>Our AI checks verified previous resolutions and suggests safe solutions that worked before.</p>
+                        <p>Our AI checks verified previous resolutions and suggests safe solutions that worked before.
+                        </p>
                     </div>
                     <div class="hiw-connector">→</div>
                     <div class="hiw-step">
                         <div class="hiw-step-number">3</div>
                         <div class="hiw-step-icon">
-                            <svg width="28" height="28" fill="none" stroke="#059669" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                            <svg width="28" height="28" fill="none" stroke="#059669" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
                         </div>
                         <h3>Track Your Complaint</h3>
                         <p>See exactly where your complaint is, who's handling it, and get notified on every update.</p>
@@ -172,7 +234,10 @@
                     <div class="hiw-step">
                         <div class="hiw-step-number">4</div>
                         <div class="hiw-step-icon">
-                            <svg width="28" height="28" fill="none" stroke="#d97706" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            <svg width="28" height="28" fill="none" stroke="#d97706" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
                         </div>
                         <h3>Confirm Your Resolution</h3>
                         <p>When the department marks it resolved, you confirm whether it's actually fixed.</p>
@@ -186,49 +251,76 @@
             <div class="section-inner">
                 <div class="section-label">Built for Institutions</div>
                 <h2 class="section-title">Everything You Need</h2>
-                <p class="section-sub">Designed so students and staff get help fast, administrators stay organized, and problems don't repeat.</p>
+                <p class="section-sub">Designed so students and staff get help fast, administrators stay organized, and
+                    problems don't repeat.</p>
                 <div class="features-grid">
                     <div class="feature-card">
                         <div class="feature-icon feature-icon--indigo">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                            </svg>
                         </div>
                         <h3>AI-Assisted Problem Solving</h3>
-                        <p>Before submitting, get instant suggestions from verified previous solutions. Many common issues can be solved immediately without waiting.</p>
+                        <p>Before submitting, get instant suggestions from verified previous solutions. Many common
+                            issues can be solved immediately without waiting.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon feature-icon--violet">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                         </div>
                         <h3>Smart Department Routing</h3>
-                        <p>Problems are automatically assigned to the right department and person. No more chasing down who to contact.</p>
+                        <p>Problems are automatically assigned to the right department and person. No more chasing down
+                            who to contact.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon feature-icon--emerald">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
                         </div>
                         <h3>Transparent Complaint Tracking</h3>
-                        <p>See exactly when your complaint was seen by the admin, who's working on it, and every step of the journey.</p>
+                        <p>See exactly when your complaint was seen by the admin, who's working on it, and every step of
+                            the journey.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon feature-icon--amber">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
                         </div>
                         <h3>Automatic Escalation</h3>
-                        <p>If a department doesn't respond within the deadline, the problem is automatically escalated to senior management.</p>
+                        <p>If a department doesn't respond within the deadline, the problem is automatically escalated
+                            to senior management.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon feature-icon--rose">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
                         </div>
                         <h3>Verified Resolution</h3>
-                        <p>You confirm whether the solution actually worked. No more closed tickets that weren't really fixed.</p>
+                        <p>You confirm whether the solution actually worked. No more closed tickets that weren't really
+                            fixed.</p>
                     </div>
                     <div class="feature-card">
                         <div class="feature-icon feature-icon--sky">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
                         </div>
                         <h3>Prevention Intelligence</h3>
-                        <p>Patterns in complaints create prevention recommendations, helping the institution fix root causes before they affect everyone.</p>
+                        <p>Patterns in complaints create prevention recommendations, helping the institution fix root
+                            causes before they affect everyone.</p>
                     </div>
                 </div>
             </div>
@@ -240,42 +332,61 @@
                 <div class="trust-grid">
                     <div class="trust-content">
                         <div class="section-label">Privacy & Transparency</div>
-                        <h2 class="section-title" style="font-size:clamp(28px,4vw,40px);">Your Information is<br>Handled With Care</h2>
+                        <h2 class="section-title" style="font-size:clamp(28px,4vw,40px);">Your Information is<br>Handled
+                            With Care</h2>
                         <div class="trust-points">
                             <div class="trust-point">
                                 <div class="trust-point-icon">
-                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
                                 </div>
                                 <div>
                                     <strong>Secure Authentication</strong>
-                                    <p>Your password is hashed and never stored in plain text. Sessions expire on logout.</p>
+                                    <p>Your password is hashed and never stored in plain text. Sessions expire on
+                                        logout.</p>
                                 </div>
                             </div>
                             <div class="trust-point">
                                 <div class="trust-point-icon">
-                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
                                 </div>
                                 <div>
                                     <strong>Full Visibility</strong>
-                                    <p>You can see exactly who viewed your complaint and when — complete transparency at every step.</p>
+                                    <p>You can see exactly who viewed your complaint and when — complete transparency at
+                                        every step.</p>
                                 </div>
                             </div>
                             <div class="trust-point">
                                 <div class="trust-point-icon">
-                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
                                 </div>
                                 <div>
                                     <strong>Role-Based Access</strong>
-                                    <p>Each user sees only what they need. Students see their own complaints; admins see their department.</p>
+                                    <p>Each user sees only what they need. Students see their own complaints; admins see
+                                        their department.</p>
                                 </div>
                             </div>
                             <div class="trust-point">
                                 <div class="trust-point-icon">
-                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                    <svg width="18" height="18" fill="none" stroke="#4f46e5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
                                 </div>
                                 <div>
                                     <strong>Real Data Only</strong>
-                                    <p>Every statistic, timestamp, and AI response is based on actual records — no fabricated data.</p>
+                                    <p>Every statistic, timestamp, and AI response is based on actual records — no
+                                        fabricated data.</p>
                                 </div>
                             </div>
                         </div>
@@ -309,7 +420,8 @@
             <div class="section-inner" style="text-align:center;">
                 <h2 class="cta-title">Ready to Report a Problem?</h2>
                 <p class="cta-sub">Join your institution on PROBLEMINT. Select your role and sign in to get started.</p>
-                <button class="cta-main-btn" onclick="app.handleReportProblemClick()">Get Started — Report a Problem</button>
+                <button class="cta-main-btn" onclick="app.handleReportProblemClick()">Get Started — Report a
+                    Problem</button>
             </div>
         </section>
 
@@ -321,22 +433,30 @@
                         <div class="pub-logo" style="margin-bottom:12px;">
                             <div class="pub-logo-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
                                 </svg>
                             </div>
                             <span class="pub-logo-name">PROBLEMINT</span>
                         </div>
-                        <p style="font-size:13px; color:#94a3b8; line-height:1.6;">AI-Powered Organizational Problem Intelligence and Prevention Platform.</p>
-                        <p style="font-size:12px; color:#64748b; margin-top:8px;">Every problem deserves a solution — and every solution should help prevent the next problem.</p>
+                        <p style="font-size:13px; color:#94a3b8; line-height:1.6;">AI-Powered Organizational Problem
+                            Intelligence and Prevention Platform.</p>
+                        <p style="font-size:12px; color:#64748b; margin-top:8px;">Every problem deserves a solution —
+                            and every solution should help prevent the next problem.</p>
                     </div>
                     <div>
                         <div class="footer-heading">Platform</div>
                         <div class="footer-links-list">
                             <a href="#" onclick="app.showRoleSelection()">Report a Problem</a>
-                            <a href="#" onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'}); return false;">How It Works</a>
-                            <a href="#" onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'}); return false;">Features</a>
+                            <a href="#"
+                                onclick="document.getElementById('how-it-works-section').scrollIntoView({behavior:'smooth'}); return false;">How
+                                It Works</a>
+                            <a href="#"
+                                onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'}); return false;">Features</a>
                             <a href="#" onclick="app.showRoleSelection()">Sign In</a>
                         </div>
                     </div>
@@ -366,15 +486,21 @@
         <div id="role-selection-view" class="role-selection-layout">
             <div class="role-sel-header">
                 <button class="role-back-to-home" onclick="app.showPublicHome()">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
                     Back to home
                 </button>
                 <div class="pub-logo" style="justify-content:center;">
                     <div class="pub-logo-icon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
                         </svg>
                     </div>
                     <span class="pub-logo-name">PROBLEMINT</span>
@@ -420,12 +546,14 @@
                         <div class="role-card-title">Housekeeping Staff</div>
                         <div class="role-card-desc">Sanitation & cleaning team</div>
                     </div>
-                    <div class="role-card role-card--admin" onclick="app.selectRole('Department Administrator','🏛️','dept-admin')">
+                    <div class="role-card role-card--admin"
+                        onclick="app.selectRole('Department Administrator','🏛️','dept-admin')">
                         <div class="role-card-emoji">🏛️</div>
                         <div class="role-card-title">Department Admin</div>
                         <div class="role-card-desc">5 accounts: Network, Mess, Maintenance, Security &amp; Lift</div>
                     </div>
-                    <div class="role-card role-card--org-admin" onclick="app.selectRole('Institutional Administrator','⭐','org-admin')">
+                    <div class="role-card role-card--org-admin"
+                        onclick="app.selectRole('Institutional Administrator','⭐','org-admin')">
                         <div class="role-card-emoji">⭐</div>
                         <div class="role-card-title">Institutional Admin</div>
                         <div class="role-card-desc">Platform & institution-wide oversight</div>
@@ -440,37 +568,62 @@
                 <div class="login-left-inner">
                     <div class="auth-illustration">
                         <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" class="auth-svg">
-                            <circle cx="200" cy="200" r="150" fill="rgba(99,102,241,0.04)"/>
-                            <circle cx="200" cy="200" r="100" fill="rgba(99,102,241,0.06)"/>
-                            <line x1="200" y1="200" x2="100" y2="120" stroke="rgba(165,180,252,0.4)" stroke-width="1.5" stroke-dasharray="4 4"/>
-                            <line x1="200" y1="200" x2="300" y2="110" stroke="rgba(165,180,252,0.4)" stroke-width="1.5" stroke-dasharray="4 4"/>
-                            <line x1="200" y1="200" x2="320" y2="240" stroke="rgba(165,180,252,0.4)" stroke-width="1.5" stroke-dasharray="4 4"/>
-                            <line x1="200" y1="200" x2="110" y2="290" stroke="rgba(165,180,252,0.4)" stroke-width="1.5" stroke-dasharray="4 4"/>
-                            <circle cx="100" cy="120" r="10" fill="rgba(129,140,248,0.5)" stroke="rgba(165,180,252,0.8)" stroke-width="1.5"/>
-                            <circle cx="300" cy="110" r="14" fill="rgba(239,68,68,0.3)" stroke="rgba(252,165,165,0.8)" stroke-width="1.5"/>
-                            <circle cx="320" cy="240" r="10" fill="rgba(16,185,129,0.3)" stroke="rgba(110,231,183,0.8)" stroke-width="1.5"/>
-                            <circle cx="110" cy="290" r="12" fill="rgba(245,158,11,0.3)" stroke="rgba(253,211,77,0.8)" stroke-width="1.5"/>
-                            <circle cx="200" cy="200" r="32" fill="rgba(79,70,229,0.15)" stroke="rgba(129,140,248,0.5)" stroke-width="2"/>
-                            <circle cx="200" cy="200" r="18" fill="rgba(79,70,229,0.45)" stroke="rgba(165,180,252,0.9)" stroke-width="1.5"/>
-                            <path d="M200 190L190 195L200 200L210 195L200 190Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M190 198L200 203L210 198" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="200" cy="200" r="44" stroke="rgba(99,102,241,0.15)" stroke-width="1" fill="none"/>
+                            <circle cx="200" cy="200" r="150" fill="rgba(99,102,241,0.04)" />
+                            <circle cx="200" cy="200" r="100" fill="rgba(99,102,241,0.06)" />
+                            <line x1="200" y1="200" x2="100" y2="120" stroke="rgba(165,180,252,0.4)" stroke-width="1.5"
+                                stroke-dasharray="4 4" />
+                            <line x1="200" y1="200" x2="300" y2="110" stroke="rgba(165,180,252,0.4)" stroke-width="1.5"
+                                stroke-dasharray="4 4" />
+                            <line x1="200" y1="200" x2="320" y2="240" stroke="rgba(165,180,252,0.4)" stroke-width="1.5"
+                                stroke-dasharray="4 4" />
+                            <line x1="200" y1="200" x2="110" y2="290" stroke="rgba(165,180,252,0.4)" stroke-width="1.5"
+                                stroke-dasharray="4 4" />
+                            <circle cx="100" cy="120" r="10" fill="rgba(129,140,248,0.5)" stroke="rgba(165,180,252,0.8)"
+                                stroke-width="1.5" />
+                            <circle cx="300" cy="110" r="14" fill="rgba(239,68,68,0.3)" stroke="rgba(252,165,165,0.8)"
+                                stroke-width="1.5" />
+                            <circle cx="320" cy="240" r="10" fill="rgba(16,185,129,0.3)" stroke="rgba(110,231,183,0.8)"
+                                stroke-width="1.5" />
+                            <circle cx="110" cy="290" r="12" fill="rgba(245,158,11,0.3)" stroke="rgba(253,211,77,0.8)"
+                                stroke-width="1.5" />
+                            <circle cx="200" cy="200" r="32" fill="rgba(79,70,229,0.15)" stroke="rgba(129,140,248,0.5)"
+                                stroke-width="2" />
+                            <circle cx="200" cy="200" r="18" fill="rgba(79,70,229,0.45)" stroke="rgba(165,180,252,0.9)"
+                                stroke-width="1.5" />
+                            <path d="M200 190L190 195L200 200L210 195L200 190Z" stroke="white" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M190 198L200 203L210 198" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="200" cy="200" r="44" stroke="rgba(99,102,241,0.15)" stroke-width="1"
+                                fill="none" />
                         </svg>
                     </div>
                     <div class="auth-brand-content">
                         <div class="pub-logo" style="margin-bottom:20px;">
-                            <div class="pub-logo-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                            <div class="pub-logo-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#818cf8" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M2 17L12 22L22 17" stroke="#6366f1" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M2 12L12 17L22 12" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg></div>
                             <span class="pub-logo-name">PROBLEMINT</span>
                         </div>
-                        <h2 class="auth-headline" style="font-size:clamp(26px,3vw,38px);">Turn Every<br>Problem Into<br>Progress.</h2>
-                        <p class="auth-subtext">Intelligent problem tracking, AI-powered pre-resolution and prevention intelligence for your institution.</p>
+                        <h2 class="auth-headline" style="font-size:clamp(26px,3vw,38px);">Turn Every<br>Problem
+                            Into<br>Progress.</h2>
+                        <p class="auth-subtext">Intelligent problem tracking, AI-powered pre-resolution and prevention
+                            intelligence for your institution.</p>
                     </div>
                 </div>
             </div>
             <div class="login-split-right">
                 <div class="auth-card">
                     <button class="role-back-btn" onclick="app.showRoleSelection()" style="margin-bottom:20px;">
-                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
                         Choose a different role
                     </button>
                     <div id="selected-role-badge" class="selected-role-badge hidden">
@@ -488,55 +641,98 @@
                             <div class="auth-field-group">
                                 <label class="auth-label" for="auth-email">Institutional Email</label>
                                 <div class="auth-input-wrapper">
-                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                    <input type="email" id="auth-email" class="auth-input" placeholder="you@problemint.org" autocomplete="email" required>
+                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                    <input type="email" id="auth-email" class="auth-input"
+                                        placeholder="you@problemint.org" autocomplete="email" required>
                                 </div>
-                                <div class="auth-field-error hidden" id="email-error">Please enter a valid email address.</div>
+                                <div class="auth-field-error hidden" id="email-error">Please enter a valid email
+                                    address.</div>
                             </div>
                             <div class="auth-field-group">
                                 <label class="auth-label" for="auth-password">Password</label>
                                 <div class="auth-input-wrapper">
-                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    <input type="password" id="auth-password" class="auth-input auth-input--password" placeholder="Enter your password" autocomplete="current-password" required>
-                                    <button type="button" class="auth-pw-toggle" id="pw-toggle-btn" aria-label="Toggle password visibility">
-                                        <svg id="pw-show-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        <svg id="pw-hide-icon" class="hidden" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    <input type="password" id="auth-password" class="auth-input auth-input--password"
+                                        placeholder="Enter your password" autocomplete="current-password" required>
+                                    <button type="button" class="auth-pw-toggle" id="pw-toggle-btn"
+                                        aria-label="Toggle password visibility">
+                                        <svg id="pw-show-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                        <svg id="pw-hide-icon" class="hidden" width="16" height="16" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                        </svg>
                                     </button>
                                 </div>
                                 <div class="auth-field-error hidden" id="password-error">Password is required.</div>
                             </div>
                             <div class="auth-capslock-warning hidden" id="capslock-warning">
-                                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
                                 Caps Lock is on
                             </div>
                             <div class="auth-forgot-row">
-                                <button type="button" class="auth-forgot-link" id="forgot-pw-btn" onclick="app.showForgotPassword()">Forgot password?</button>
+                                <button type="button" class="auth-forgot-link" id="forgot-pw-btn"
+                                    onclick="app.showForgotPassword()">Forgot password?</button>
                             </div>
                             <div class="auth-error-banner hidden" id="auth-error-banner">
-                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                                 <span id="auth-error-text">Invalid email or password. Please try again.</span>
                             </div>
                             <div id="role-mismatch-notice" class="role-mismatch-notice hidden"></div>
-                            <button type="submit" class="auth-submit-btn" id="auth-submit-btn" onclick="app.handleLogin()">
+                            <button type="submit" class="auth-submit-btn" id="auth-submit-btn"
+                                onclick="app.handleLogin()">
                                 <span id="auth-btn-text">Sign In</span>
                                 <div class="auth-btn-spinner hidden" id="auth-btn-spinner">
-                                    <svg class="auth-spin" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/><path d="M12 2a10 10 0 0110 10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+                                    <svg class="auth-spin" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)"
+                                            stroke-width="3" />
+                                        <path d="M12 2a10 10 0 0110 10" stroke="white" stroke-width="3"
+                                            stroke-linecap="round" />
+                                    </svg>
                                     Signing in...
                                 </div>
                             </button>
                         </form>
                         <div class="auth-divider"><span>or continue with</span></div>
-                        <button type="button" class="auth-google-btn" id="google-signin-btn" onclick="app.handleGoogleSignIn()">
+                        <button type="button" class="auth-google-btn" id="google-signin-btn"
+                            onclick="app.handleGoogleSignIn()">
                             <svg class="auth-google-icon" viewBox="0 0 24 24">
-                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                                <path fill="#4285F4"
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                                <path fill="#34A853"
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                                <path fill="#FBBC05"
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                                <path fill="#EA4335"
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
                             </svg>
                             <span>Choose a Demo Account</span>
                         </button>
-                        <p class="auth-switch-text">Don't have an account? <button class="auth-switch-btn" id="show-register-btn" onclick="app.showRegister()">Create account</button></p>
-                        <p class="auth-footer-note">Use your institutional email and password. Your actual role is verified securely &mdash; selecting a different category above does not grant extra access.</p>
+                        <p class="auth-switch-text">Don't have an account? <button class="auth-switch-btn"
+                                id="show-register-btn" onclick="app.showRegister()">Create account</button></p>
+                        <p class="auth-footer-note">Use your institutional email and password. Your actual role is
+                            verified securely &mdash; selecting a different category above does not grant extra access.
+                        </p>
                     </div>
 
                     <!-- REGISTER PANEL -->
@@ -549,58 +745,106 @@
                             <div class="auth-field-group">
                                 <label class="auth-label" for="reg-name">Full Name</label>
                                 <div class="auth-input-wrapper">
-                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                    <input type="text" id="reg-name" class="auth-input" placeholder="Your full name" autocomplete="name" required>
+                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                    <input type="text" id="reg-name" class="auth-input" placeholder="Your full name"
+                                        autocomplete="name" required>
                                 </div>
                             </div>
                             <div class="auth-field-group">
                                 <label class="auth-label" for="reg-email">Institutional Email</label>
                                 <div class="auth-input-wrapper">
-                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                    <input type="email" id="reg-email" class="auth-input" placeholder="you@problemint.org" autocomplete="email" required>
+                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                    <input type="email" id="reg-email" class="auth-input"
+                                        placeholder="you@problemint.org" autocomplete="email" required>
                                 </div>
                             </div>
                             <div class="auth-field-group">
-                                <label class="auth-label" for="reg-department">Department <span style="color:#94a3b8;font-weight:400">(optional)</span></label>
+                                <label class="auth-label" for="reg-department">Department <span
+                                        style="color:#94a3b8;font-weight:400">(optional)</span></label>
                                 <div class="auth-input-wrapper">
-                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                                    <input type="text" id="reg-department" class="auth-input" placeholder="e.g. Computer Science, Hostel" autocomplete="off">
+                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                    <input type="text" id="reg-department" class="auth-input"
+                                        placeholder="e.g. Computer Science, Hostel" autocomplete="off">
                                 </div>
                             </div>
                             <div class="auth-field-group">
                                 <label class="auth-label" for="reg-password">Password</label>
                                 <div class="auth-input-wrapper">
-                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                    <input type="password" id="reg-password" class="auth-input auth-input--password" placeholder="Min 8 chars, include a number" autocomplete="new-password" required>
-                                    <button type="button" class="auth-pw-toggle" id="reg-pw-toggle" aria-label="Toggle password" onclick="app.toggleRegPassword()">
-                                        <svg id="reg-pw-show" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        <svg id="reg-pw-hide" class="hidden" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                    <input type="password" id="reg-password" class="auth-input auth-input--password"
+                                        placeholder="Min 8 chars, include a number" autocomplete="new-password"
+                                        required>
+                                    <button type="button" class="auth-pw-toggle" id="reg-pw-toggle"
+                                        aria-label="Toggle password" onclick="app.toggleRegPassword()">
+                                        <svg id="reg-pw-show" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                            stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                        <svg id="reg-pw-hide" class="hidden" width="16" height="16" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
                             <div class="auth-error-banner hidden" id="reg-error-banner">
-                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                                 <span id="reg-error-text">Registration failed. Please check your details.</span>
                             </div>
-                            <button type="submit" class="auth-submit-btn" id="reg-submit-btn" onclick="app.handleRegister()">
+                            <button type="submit" class="auth-submit-btn" id="reg-submit-btn"
+                                onclick="app.handleRegister()">
                                 <span id="reg-btn-text">Create Account</span>
                                 <div class="auth-btn-spinner hidden" id="reg-btn-spinner">
-                                    <svg class="auth-spin" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/><path d="M12 2a10 10 0 0110 10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+                                    <svg class="auth-spin" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)"
+                                            stroke-width="3" />
+                                        <path d="M12 2a10 10 0 0110 10" stroke="white" stroke-width="3"
+                                            stroke-linecap="round" />
+                                    </svg>
                                     Creating account...
                                 </div>
                             </button>
                         </form>
                         <div class="auth-divider"><span>or continue with</span></div>
-                        <button type="button" class="auth-google-btn" id="google-reg-btn" onclick="app.handleGoogleSignIn()">
+                        <button type="button" class="auth-google-btn" id="google-reg-btn"
+                            onclick="app.handleGoogleSignIn()">
                             <svg class="auth-google-icon" viewBox="0 0 24 24">
-                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                                <path fill="#4285F4"
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                                <path fill="#34A853"
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                                <path fill="#FBBC05"
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                                <path fill="#EA4335"
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
                             </svg>
                             <span>Choose a Demo Account</span>
                         </button>
-                        <p class="auth-switch-text">Already have an account? <button class="auth-switch-btn" onclick="app.showSignIn()">Sign in</button></p>
+                        <p class="auth-switch-text">Already have an account? <button class="auth-switch-btn"
+                                onclick="app.showSignIn()">Sign in</button></p>
                     </div>
 
                     <!-- FORGOT PASSWORD PANEL -->
@@ -613,28 +857,47 @@
                             <div class="auth-field-group">
                                 <label class="auth-label" for="forgot-email">Institutional Email</label>
                                 <div class="auth-input-wrapper">
-                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                    <input type="email" id="forgot-email" class="auth-input" placeholder="you@problemint.org" autocomplete="email">
+                                    <svg class="auth-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                    <input type="email" id="forgot-email" class="auth-input"
+                                        placeholder="you@problemint.org" autocomplete="email">
                                 </div>
                             </div>
                             <div class="auth-error-banner hidden" id="forgot-banner">
-                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
                                 <span id="forgot-banner-text">Please enter a valid email.</span>
                             </div>
                             <div class="auth-success-banner hidden" id="forgot-success">
-                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                <span id="forgot-success-text">If your email is registered, you will receive reset instructions shortly.</span>
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span id="forgot-success-text">If your email is registered, you will receive reset
+                                    instructions shortly.</span>
                             </div>
-                            <button type="submit" class="auth-submit-btn" id="forgot-submit-btn" onclick="app.handleForgotPassword()">
+                            <button type="submit" class="auth-submit-btn" id="forgot-submit-btn"
+                                onclick="app.handleForgotPassword()">
                                 <span id="forgot-btn-text">Send Reset Instructions</span>
                                 <div class="auth-btn-spinner hidden" id="forgot-btn-spinner">
-                                    <svg class="auth-spin" width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)" stroke-width="3"/><path d="M12 2a10 10 0 0110 10" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+                                    <svg class="auth-spin" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                        <circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,0.3)"
+                                            stroke-width="3" />
+                                        <path d="M12 2a10 10 0 0110 10" stroke="white" stroke-width="3"
+                                            stroke-linecap="round" />
+                                    </svg>
                                     Sending...
                                 </div>
                             </button>
                         </form>
                         <div class="auth-divider"><span>or</span></div>
-                        <p class="auth-switch-text">Remembered your password? <button class="auth-switch-btn" onclick="app.showSignIn()">Sign in</button></p>
+                        <p class="auth-switch-text">Remembered your password? <button class="auth-switch-btn"
+                                onclick="app.showSignIn()">Sign in</button></p>
                     </div>
 
                 </div>
@@ -653,9 +916,12 @@
             <div class="brand">
                 <div class="brand-logo-icon" style="background:#eff6ff; border-color:#bfdbfe;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M2 17L12 22L22 17" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M2 12L12 17L22 12" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#2563eb" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M2 17L12 22L22 17" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M2 12L12 17L22 12" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
                     </svg>
                 </div>
                 <div class="brand-text">
@@ -666,45 +932,82 @@
 
             <nav class="nav-menu">
                 <a href="#home" class="nav-item active" data-view="home" id="nav-home">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
                     <span>Dashboard</span>
                 </a>
                 <a href="#submit-problem" class="nav-item" data-view="submit-problem" id="nav-submit-problem">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     <span>Report a Problem</span>
                 </a>
                 <a href="#my-complaints" class="nav-item" data-view="my-complaints" id="nav-my-complaints">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
                     <span>My Complaints</span>
                 </a>
-                <a href="#assigned-tasks" class="nav-item hidden" data-view="assigned-tasks" id="nav-assigned-tasks" style="display:none !important;">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-2-2H9a2 2 0 00-2 2v2h10V5a2 2 0 00-2-2h-2zm-4 9l2 2 4-4"/></svg>
+                <a href="#assigned-tasks" class="nav-item hidden" data-view="assigned-tasks" id="nav-assigned-tasks"
+                    style="display:none !important;">
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-2-2H9a2 2 0 00-2 2v2h10V5a2 2 0 00-2-2h-2zm-4 9l2 2 4-4" />
+                    </svg>
                     <span>My Assigned Tasks</span>
                 </a>
 
                 <!-- Admin-only items (strictly hidden by default for users) -->
-                <a href="#dashboard" class="nav-item hidden" data-view="dashboard" id="nav-dashboard" style="display:none !important;">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <a href="#dashboard" class="nav-item hidden" data-view="dashboard" id="nav-dashboard"
+                    style="display:none !important;">
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
                     <span>Dept Workspace</span>
                 </a>
-                <a href="#incidents" class="nav-item hidden" data-view="incidents" id="nav-incidents" style="display:none !important;">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <a href="#incidents" class="nav-item hidden" data-view="incidents" id="nav-incidents"
+                    style="display:none !important;">
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
                     <span>Incidents</span>
                 </a>
-                <a href="#knowledge-base" class="nav-item hidden" data-view="knowledge-base" id="nav-knowledge-base" style="display:none !important;">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM8 7h8M8 11h8M8 15h5"/></svg>
+                <a href="#knowledge-base" class="nav-item hidden" data-view="knowledge-base" id="nav-knowledge-base"
+                    style="display:none !important;">
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM8 7h8M8 11h8M8 15h5" />
+                    </svg>
                     <span>Knowledge Base</span>
                 </a>
-                <a href="#prevention-center" class="nav-item hidden" data-view="prevention-center" id="nav-prevention-center" style="display:none !important;">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <a href="#prevention-center" class="nav-item hidden" data-view="prevention-center"
+                    id="nav-prevention-center" style="display:none !important;">
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
                     <span>Prevention Center</span>
                 </a>
-                <a href="#analytics" class="nav-item hidden" data-view="analytics" id="nav-analytics" style="display:none !important;">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <a href="#analytics" class="nav-item hidden" data-view="analytics" id="nav-analytics"
+                    style="display:none !important;">
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
                     <span>Analytics</span>
                 </a>
-                <a href="#admin-users" class="nav-item hidden" data-view="admin-users" id="nav-item-admin-users" style="display:none !important;">
-                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <a href="#admin-users" class="nav-item hidden" data-view="admin-users" id="nav-item-admin-users"
+                    style="display:none !important;">
+                    <svg class="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
                     <span>User Accounts</span>
                 </a>
             </nav>
@@ -719,7 +1022,10 @@
                     </div>
                 </div>
                 <button type="button" class="sidebar-dock-logout-btn" onclick="app.logout()" title="Sign Out">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
                 </button>
             </div>
         </aside>
@@ -729,32 +1035,47 @@
             <!-- Top Header (Clean, Spacious, Sri Eshwar Reference Style) -->
             <header class="top-header">
                 <div class="header-left">
-                    <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" onclick="app.toggleSidebar()" aria-label="Toggle menu">
-                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" onclick="app.toggleSidebar()"
+                        aria-label="Toggle menu">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
                     </button>
                     <div class="header-greeting-block">
                         <h2 class="header-greeting-title" id="top-header-greeting">Welcome</h2>
-                        <p class="header-greeting-sub" id="top-header-sub">Problemint Campus Complaint Intelligence Platform</p>
+                        <p class="header-greeting-sub" id="top-header-sub">Problemint Campus Complaint Intelligence
+                            Platform</p>
                     </div>
                 </div>
 
                 <div class="header-right">
                     <!-- Help circular button -->
-                    <button type="button" class="header-icon-circle" onclick="window.location.hash='#home'" title="Campus Help &amp; Knowledge Base">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <button type="button" class="header-icon-circle" onclick="window.location.hash='#home'"
+                        title="Campus Help &amp; Knowledge Base">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                     </button>
 
                     <!-- AI Assistant Button (NEXUS) -->
                     <button class="btn-nexus-toggle" id="copilot-toggle-btn" title="Open NEXUS AI">
                         <div class="nexus-btn-orb">
-                            <svg width="12" height="12" fill="none" stroke="#fff" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <svg width="12" height="12" fill="none" stroke="#fff" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
                         </div>
                         <span>NEXUS AI</span>
                     </button>
 
                     <!-- Notification Bell -->
                     <div class="header-icon-circle notification-wrapper" id="notification-btn" title="Notifications">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 01-6 0v-1m6 0H9"/></svg>
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 01-6 0v-1m6 0H9" />
+                        </svg>
                         <span class="notification-badge" id="notif-badge">1</span>
                         <div class="notification-dropdown hidden" id="notif-dropdown">
                             <div class="dropdown-header">
@@ -767,9 +1088,13 @@
 
                     <!-- User Avatar & Dropdown (Sleek Avatar + Chevron) -->
                     <div class="header-user-wrapper" id="header-user-wrapper">
-                        <div class="header-user-avatar-btn" id="header-user-avatar-btn" onclick="app.toggleUserDropdown()">
+                        <div class="header-user-avatar-btn" id="header-user-avatar-btn"
+                            onclick="app.toggleUserDropdown()">
                             <div id="user-avatar-initials" class="user-avatar-initials">U</div>
-                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                    d="M19 9l-7 7-7-7" />
+                            </svg>
                         </div>
                         <div class="header-user-dropdown hidden" id="header-user-dropdown">
                             <div class="dropdown-user-header">
@@ -782,20 +1107,33 @@
                             </div>
                             <div class="dropdown-divider"></div>
                             <a href="#settings" class="dropdown-item" onclick="app.closeUserDropdown()">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
                                 <span>Digital Profile &amp; Settings</span>
                             </a>
                             <a href="#my-complaints" class="dropdown-item" onclick="app.closeUserDropdown()">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                </svg>
                                 <span>My Complaints &amp; Tracking</span>
                             </a>
-                            <a href="#roles" class="dropdown-item" onclick="app.closeUserDropdown(); app.showRoleSelection();">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                            <a href="#roles" class="dropdown-item"
+                                onclick="app.closeUserDropdown(); app.showRoleSelection();">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                                </svg>
                                 <span>Switch Campus Role</span>
                             </a>
                             <div class="dropdown-divider"></div>
                             <button type="button" class="dropdown-item dropdown-logout-btn" onclick="app.logout()">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
                                 <span>Sign Out</span>
                             </button>
                         </div>
@@ -820,7 +1158,11 @@
                     <div class="nexus-orb">
                         <div class="nexus-orb-ring"></div>
                         <div class="nexus-orb-ring nexus-orb-ring--2"></div>
-                        <svg width="14" height="14" fill="none" stroke="#fff" viewBox="0 0 24 24" style="position:relative;z-index:2;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <svg width="14" height="14" fill="none" stroke="#fff" viewBox="0 0 24 24"
+                            style="position:relative;z-index:2;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
                     </div>
                     <div>
                         <div class="nexus-title">NEXUS AI</div>
@@ -829,10 +1171,16 @@
                 </div>
                 <div class="nexus-header-actions">
                     <button class="nexus-icon-btn" id="copilot-clear-btn" title="Clear conversation">
-                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
                     </button>
                     <button class="nexus-icon-btn nexus-close-btn" id="copilot-close-btn" title="Close">
-                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                     </button>
                 </div>
             </div>
@@ -843,16 +1191,30 @@
                     <div class="nexus-pulse-ring"></div>
                     <div class="nexus-pulse-ring nexus-pulse-ring--2"></div>
                     <svg width="36" height="36" fill="none" stroke="url(#ng)" viewBox="0 0 24 24">
-                        <defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#818cf8"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        <defs>
+                            <linearGradient id="ng" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#818cf8" />
+                                <stop offset="100%" stop-color="#22d3ee" />
+                            </linearGradient>
+                        </defs>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 01-2 2a2 2 0 01-2-2v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                     </svg>
                 </div>
-                <p class="nexus-intro-text" id="copilot-intro-text">I'm NEXUS, your campus AI. I can track complaints, surface solutions, and give you real-time insights.</p>
+                <p class="nexus-intro-text" id="copilot-intro-text">I'm NEXUS, your campus AI. I can track complaints,
+                    surface solutions, and give you real-time insights.</p>
                 <div class="nexus-chips" id="copilot-suggestions">
-                    <button class="nexus-chip" onclick="app.suggestCopilotQuery('Where is my complaint?')">📍 Track my complaint</button>
-                    <button class="nexus-chip" onclick="app.suggestCopilotQuery('What complaints are pending in my department?')">⏳ Pending complaints</button>
-                    <button class="nexus-chip" onclick="app.suggestCopilotQuery('Which department handles Wi-Fi problems?')">📡 Wi-Fi department</button>
-                    <button class="nexus-chip" onclick="app.suggestCopilotQuery('How do I report a water supply issue?')">💧 Report water issue</button>
+                    <button class="nexus-chip" onclick="app.suggestCopilotQuery('Where is my complaint?')">📍 Track my
+                        complaint</button>
+                    <button class="nexus-chip"
+                        onclick="app.suggestCopilotQuery('What complaints are pending in my department?')">⏳ Pending
+                        complaints</button>
+                    <button class="nexus-chip"
+                        onclick="app.suggestCopilotQuery('Which department handles Wi-Fi problems?')">📡 Wi-Fi
+                        department</button>
+                    <button class="nexus-chip"
+                        onclick="app.suggestCopilotQuery('How do I report a water supply issue?')">💧 Report water
+                        issue</button>
                 </div>
             </div>
 
@@ -863,9 +1225,13 @@
             <div class="nexus-input-bar">
                 <div class="nexus-input-wrap">
                     <div class="nexus-input-dot"></div>
-                    <input type="text" id="copilot-input" class="nexus-input" placeholder="Ask NEXUS anything..." autocomplete="off">
+                    <input type="text" id="copilot-input" class="nexus-input" placeholder="Ask NEXUS anything..."
+                        autocomplete="off">
                     <button class="nexus-send-btn" id="copilot-send-btn" title="Send">
-                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
                     </button>
                 </div>
                 <div class="nexus-input-hint">Powered by PROBLEMINT Intelligence Engine</div>
@@ -894,4 +1260,5 @@
     <script src="js/api.js?v=20261028_adminmetrics"></script>
     <script src="js/app.js?v=20261028_sharedops"></script>
 </body>
+
 </html>
