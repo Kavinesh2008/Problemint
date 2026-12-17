@@ -110,17 +110,14 @@ const app = {
         });
 
         try {
-            const res = await fetch('/api/check-auth');
-            if (res.ok) {
-                const data = await res.json();
-                if (data.authenticated && data.user) {
-                    this.isLoggedIn = true;
-                    this.currentUser = data.user;
-                    this.bindNavigation();
-                    this.bindCopilot();
-                    this.bindNotifications();
-                    this.updatePublicNavForAuth(data.user);
-                }
+            const data = await Api.checkAuth();
+            if (data && data.authenticated && data.user) {
+                this.isLoggedIn = true;
+                this.currentUser = data.user;
+                this.bindNavigation();
+                this.bindCopilot();
+                this.bindNotifications();
+                this.updatePublicNavForAuth(data.user);
             }
         } catch (e) { /* not authenticated */ }
 
@@ -2190,7 +2187,7 @@ const app = {
         grid.classList.remove('hidden');
         grid.innerHTML = this.pendingAttachments.map((att, idx) => `
             <div class="photo-preview-item">
-                <img src="${att.dataUrl || att.url}" alt="${att.name || att.original_filename}" class="photo-preview-img">
+                <img src="${this.escapeHtml(att.dataUrl || Api.resolveMediaUrl(att.url))}" alt="${this.escapeHtml(att.name || att.original_filename)}" class="photo-preview-img">
                 <button type="button" class="photo-preview-delete" onclick="app.removePendingPhoto(${idx})" title="Remove photo">&times;</button>
                 <div class="photo-preview-badge">
                     ${att.status === 'uploading' ? '⏳ Uploading...' : '✓ ' + (att.size || 'Photo')}
@@ -3099,12 +3096,15 @@ const app = {
                                     </div>
                                     <div style="font-size:12px; color:#64748b; margin-bottom:12px;">Photographs provided during issue submission to assist technicians. Click image to inspect.</div>
                                     <div class="journey-gallery-grid">
-                                        ${data.attachments.map(att => `
-                                            <a href="${att.url}" target="_blank" rel="noopener noreferrer" class="journey-gallery-item" title="Click to view full image">
-                                                <img src="${att.url}" alt="${att.originalFilename || 'Photo evidence'}" class="journey-gallery-img">
-                                                <div class="journey-gallery-name">${att.originalFilename || 'Photo evidence'}</div>
+                                        ${data.attachments.map(att => {
+                                            const mediaUrl = Api.resolveMediaUrl(att.url);
+                                            return `
+                                            <a href="${this.escapeHtml(mediaUrl)}" target="_blank" rel="noopener noreferrer" class="journey-gallery-item" title="Click to view full image">
+                                                <img src="${this.escapeHtml(mediaUrl)}" alt="${this.escapeHtml(att.originalFilename || 'Photo evidence')}" class="journey-gallery-img">
+                                                <div class="journey-gallery-name">${this.escapeHtml(att.originalFilename || 'Photo evidence')}</div>
                                             </a>
-                                        `).join('')}
+                                        `;
+                                        }).join('')}
                                     </div>
                                 </div>
                             ` : ''}

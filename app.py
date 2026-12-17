@@ -23,9 +23,14 @@ if (os.environ.get('RENDER') or os.environ.get('PRODUCTION_STRICT') == '1') and 
     raise RuntimeError('Missing mandatory SECRET_KEY or FLASK_SECRET_KEY in production environment.')
 app.secret_key = _configured_secret or 'smart_complaint_secret_key_antigravity'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
-if IS_SERVERLESS:
+IS_RENDER = bool(os.environ.get('RENDER'))
+if IS_RENDER or os.environ.get('CROSS_ORIGIN_COOKIES') == '1':
+    app.config['SESSION_COOKIE_SAMESITE'] = 'None'
     app.config['SESSION_COOKIE_SECURE'] = True
+else:
+    app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+    if IS_SERVERLESS:
+        app.config['SESSION_COOKIE_SECURE'] = True
 
 # Upload & File Storage Configuration
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -48,8 +53,9 @@ OPERATIONAL_STAFF_TYPES = {'lab technician', 'maintenance worker', 'housekeeping
 GOOGLE_CLIENT_ID = os.environ.get('GOOGLE_CLIENT_ID', '')
 GOOGLE_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
 GOOGLE_REDIRECT_URI = os.environ.get('GOOGLE_REDIRECT_URI', '')
+_raw_cors = os.environ.get('CORS_ALLOWED_ORIGINS', 'https://problemint.vercel.app')
 CORS_ALLOWED_ORIGINS = [
-    o.strip() for o in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if o.strip()
+    o.strip().rstrip('/') for o in _raw_cors.split(',') if o.strip()
 ]
 
 PROTECTED_STATIC_EXTENSIONS = {'.py', '.pyc', '.db', '.sqlite', '.json', '.md', '.sql', '.csv', '.env', '.xml'}
@@ -57,7 +63,9 @@ PROTECTED_STATIC_PREFIXES = ('/.git', '/.vscode', '/services', '/Datasets', '/Da
 
 
 @app.before_request
-def block_sensitive_static_paths():
+def handle_cors_preflight_and_static_guard():
+    if request.method == 'OPTIONS' and request.path.startswith('/api/'):
+        return ('', 204)
     path = request.path or '/'
     if path.startswith('/api/') or path.startswith('/uploads/') or path == '/':
         return None
@@ -72,8 +80,8 @@ def block_sensitive_static_paths():
 
 @app.after_request
 def apply_cors_headers(response):
-    origin = request.headers.get('Origin')
-    if origin and CORS_ALLOWED_ORIGINS and origin in CORS_ALLOWED_ORIGINS:
+    origin = (request.headers.get('Origin') or '').rstrip('/')
+    if origin and origin in CORS_ALLOWED_ORIGINS:
         response.headers['Access-Control-Allow-Origin'] = origin
         response.headers['Access-Control-Allow-Credentials'] = 'true'
         response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
