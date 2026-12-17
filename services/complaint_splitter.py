@@ -1,6 +1,6 @@
 import re
 from services.categorization import categorizeComplaint
-from services.priority import detectPriority, detectLocation
+from services.priority import detectPriorityWithReason, detectLocation
 from services.routing import routeComplaint
 
 # Subordinate or symptom connectives that should NEVER be split
@@ -111,7 +111,7 @@ def analyzeMultiIssues(text):
 
     for i, issue_text in enumerate(issues_text, 1):
         cat = categorizeComplaint(issue_text)
-        prio = detectPriority(issue_text)
+        prio, prio_reason = detectPriorityWithReason(issue_text)
         loc = detectLocation(issue_text, default_location=global_loc)
         route = routeComplaint(cat)
 
@@ -123,6 +123,7 @@ def analyzeMultiIssues(text):
             "assigned_person": route["assigned_person"],
             "location": loc,
             "severity": prio,
+            "priority_reason": prio_reason,
             "confidence": 0.94 if cat != "General Maintenance" else 0.75
         })
 

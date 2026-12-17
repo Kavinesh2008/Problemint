@@ -1,7 +1,8 @@
 // API Client for PROBLEMINT Backend
-const API_BASE = '/api';
+const API_BASE = (window.PROBLEMINT_API_BASE || '/api').replace(/\/$/, '');
 
 const Api = {
+    getHealth() { return this.get('/health'); },
     async parseResponse(res) {
         const text = await res.text();
         let data = null;
@@ -122,7 +123,6 @@ const Api = {
 
     // Dashboard & Analytics
     getDashboardStats() { return this.get('/dashboard/stats'); },
-    getAnalytics() { return this.get('/analytics'); },
     getAnalytics() { return this.get('/analytics'); },
 
     // Complaints & Pre-Submission Troubleshooting

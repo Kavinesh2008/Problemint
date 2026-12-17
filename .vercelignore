@@ -17,3 +17,6 @@ test_*.py
 apply_*.py
 fix_*.py
 patch_*.py
+docs/
+render.yaml
+.env.example
