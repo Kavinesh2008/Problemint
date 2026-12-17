@@ -329,13 +329,13 @@ const app = {
     renderErrorState(container, error, retryFn) {
         if (!container) return;
         const isNet = Boolean(error && error.isNetworkError);
-        const title = isNet ? 'Connection Issue' : 'Something Unexpected Happened';
+        const title = isNet ? 'Connection Issue' : 'Sorry for the inconvenience!';
         const message = isNet
             ? "We're having trouble connecting to the server. Please try again."
-            : 'Sorry for the inconvenience. Something unexpected happened. Please try again.';
+            : 'Something unexpected happened while loading this section. Please try again.';
         container.innerHTML = `
             <div class="state-card" role="alert">
-                <div style="font-size:36px;margin-bottom:10px;">${isNet ? '📡' : '⚠️'}</div>
+                <div class="state-card-icon">${isNet ? '📡' : '⚠️'}</div>
                 <h2>${this.escapeHtml(title)}</h2>
                 <p>${this.escapeHtml(message)}</p>
                 <button type="button" class="btn-header-primary" id="state-retry-btn">Try Again</button>
@@ -1496,8 +1496,8 @@ const app = {
                             responsive: true,
                             plugins: { legend: { display: false } },
                             scales: {
-                                x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#A8B7CF' } },
-                                y: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#A8B7CF' }, min: 0 }
+                                x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#64748B' } },
+                                y: { grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#64748B' }, min: 0 }
                             }
                         }
                     });
@@ -1915,12 +1915,12 @@ const app = {
                     responsive: true,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                        legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 10, font: { size: 12 }, color: '#A8B7CF' } },
-                        tooltip: { backgroundColor: '#0D1830', titleColor: '#F8FAFC', bodyColor: '#A8B7CF', cornerRadius: 10 }
+                        legend: { position: 'top', labels: { usePointStyle: true, pointStyleWidth: 10, font: { size: 12 }, color: '#64748B' } },
+                        tooltip: { backgroundColor: '#172554', titleColor: '#F8FAFC', bodyColor: '#CBD5E1', cornerRadius: 10 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#A8B7CF' } },
-                        y: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#A8B7CF' }, beginAtZero: true }
+                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#64748B' } },
+                        y: { grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#64748B' }, beginAtZero: true }
                     }
                 }
             });
@@ -1948,11 +1948,11 @@ const app = {
                     responsive: true,
                     plugins: {
                         legend: { display: false },
-                        tooltip: { backgroundColor: '#0D1830', titleColor: '#F8FAFC', bodyColor: '#A8B7CF', cornerRadius: 10 }
+                        tooltip: { backgroundColor: '#172554', titleColor: '#F8FAFC', bodyColor: '#CBD5E1', cornerRadius: 10 }
                     },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#A8B7CF' } },
-                        y: { grid: { color: 'rgba(148,163,184,0.12)' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#A8B7CF' }, beginAtZero: true }
+                        x: { grid: { display: false }, ticks: { font: { size: 12 }, color: '#64748B' } },
+                        y: { grid: { color: '#F1F5F9' }, ticks: { stepSize: 1, font: { size: 12 }, color: '#64748B' }, beginAtZero: true }
                     }
                 }
             });
@@ -2696,7 +2696,7 @@ const app = {
                     </div>
 
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:12px; flex-wrap:wrap;">
-                        <div style="font-size:15px; font-weight:600; color:#A8B7CF;">
+                        <div style="font-size:15px; font-weight:600; color:#172554;">
                             Showing ${filtered.length} of ${complaints.length} problem(s)
                         </div>
                         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -2714,7 +2714,7 @@ const app = {
 
                     ${filtered.length === 0 ? `
                         <div class="state-card">
-                            <div style="font-size:40px; margin-bottom:12px;">📋</div>
+                            <div class="state-card-icon">📋</div>
                             <h2>No complaints found</h2>
                             <p>No complaints found. Your reported issues will appear here.</p>
                             <a href="#submit-problem" class="btn-header-primary" style="display:inline-flex;">Report a Problem Now</a>
@@ -2740,8 +2740,8 @@ const app = {
                                                 <span class="complaint-card-id">#${this.escapeHtml(c.complaintId)}</span>
                                                 <span style="font-size:15px;">${icon}</span>
                                                 ${isUrgent ? `<span class="tag tag-urgent">${this.escapeHtml(c.severity)}</span>` : ''}
-                                                ${(c.hasEvidence || (c.attachments && c.attachments.length > 0)) ? `<span style="background:rgba(59,130,246,0.16); color:#93C5FD; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">📷 Photo</span>` : ''}
-                                                ${c.escalated ? `<span style="background:rgba(248,113,113,0.18); color:#FCA5A5; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">Escalated L${c.escalationLevel||1}</span>` : ''}
+                                                ${(c.hasEvidence || (c.attachments && c.attachments.length > 0)) ? `<span style="background:#EFF6FF; color:#1D4ED8; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">📷 Photo</span>` : ''}
+                                                ${c.escalated ? `<span style="background:#FEF2F2; color:#991B1B; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px;">Escalated L${c.escalationLevel||1}</span>` : ''}
                                             </div>
                                             <span class="status-badge ${statusClass}">${this.escapeHtml(statusLabel)}</span>
                                         </div>
@@ -2756,8 +2756,8 @@ const app = {
                                             <span>📅 ${this.escapeHtml((c.createdAt || '').slice(0, 10) || 'Recent')}</span>
                                         </div>
                                         <div class="complaint-card-footer">
-                                            <div style="font-size:14px; color:#A8B7CF;">
-                                                <strong>Status:</strong> <span style="${isPendingVerify ? 'color:#60A5FA; font-weight:700;' : ''}">${this.escapeHtml(nextAction)}</span>
+                                            <div style="font-size:14px; color:#64748B;">
+                                                <strong>Status:</strong> <span style="${isPendingVerify ? 'color:#2563EB; font-weight:700;' : ''}">${this.escapeHtml(nextAction)}</span>
                                             </div>
                                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                                 ${isPendingVerify ? `
@@ -2777,7 +2777,7 @@ const app = {
                         ${totalPages > 1 ? `
                             <div style="display:flex; justify-content:center; align-items:center; gap:12px; margin-top:20px;">
                                 <button class="quick-action-btn" ${safePage <= 1 ? 'disabled' : ''} onclick="app.renderMyComplaints(document.getElementById('view-container'), ${safePage - 1})">&larr; Previous</button>
-                                <span style="font-size:14px; color:#A8B7CF;">Page ${safePage} of ${totalPages}</span>
+                                <span style="font-size:14px; color:#64748B;">Page ${safePage} of ${totalPages}</span>
                                 <button class="quick-action-btn" ${safePage >= totalPages ? 'disabled' : ''} onclick="app.renderMyComplaints(document.getElementById('view-container'), ${safePage + 1})">Next &rarr;</button>
                             </div>
                         ` : ''}
